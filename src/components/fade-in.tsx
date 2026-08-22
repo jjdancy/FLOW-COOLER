@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { gsap, useGSAP, withMotion } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 type FadeInProps = {
@@ -9,38 +10,32 @@ type FadeInProps = {
   delayMs?: number;
 };
 
+/**
+ * Scroll-triggered rise. Uses gsap.from so the authored markup stays visible —
+ * without JS (or under reduced motion) the content simply renders in place.
+ */
 export function FadeIn({ children, className, delayMs = 0 }: FadeInProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
 
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+  useGSAP(
+    () => {
+      const mm = withMotion(() => {
+        gsap.from(ref.current, {
+          y: 24,
+          autoAlpha: 0,
+          duration: 0.8,
+          ease: "power3.out",
+          delay: delayMs / 1000,
+          scrollTrigger: { trigger: ref.current, start: "top 88%", once: true },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: ref, dependencies: [delayMs] }
+  );
 
   return (
-    <div
-      ref={ref}
-      className={cn(
-        "translate-y-5 opacity-0 transition-[opacity,transform] duration-700 ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none",
-        visible && "translate-y-0 opacity-100",
-        className
-      )}
-      style={{ transitionDelay: visible ? `${delayMs}ms` : undefined }}
-    >
+    <div ref={ref} className={cn(className)}>
       {children}
     </div>
   );
