@@ -3,7 +3,7 @@ import { FadeIn } from "@/components/fade-in";
 
 export function Benefits() {
   return (
-    <section id="benefits" className="bg-background py-14 sm:py-16 lg:py-20">
+    <section id="benefits" className="bg-background py-8 sm:py-10 lg:py-12">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
           {product.benefits.map((benefit, index) => (

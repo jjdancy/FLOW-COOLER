@@ -8,7 +8,7 @@ import { SplitReveal } from "@/components/split-reveal";
  */
 export function Statement() {
   return (
-    <section className="bg-background py-12 sm:py-14 lg:py-18">
+    <section className="bg-background py-8 sm:py-10 lg:py-12">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <FadeIn>
           <p className="label-caps text-[11px] tracking-[0.28em] text-brand">
