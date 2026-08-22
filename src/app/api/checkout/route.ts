@@ -1,6 +1,16 @@
 import { NextResponse } from "next/server";
-import { getVariant, product, formatMoney } from "@/data/product";
-import { checkoutSchema } from "@/lib/checkout-schema";
+import type Stripe from "stripe";
+import {
+  getVariant,
+  preorder,
+  preorderChargeLine,
+  product,
+  formatMoney,
+} from "@/data/product";
+import {
+  checkoutSchema,
+  preorderAcknowledgementError,
+} from "@/lib/checkout-schema";
 import { getSiteUrl, getStripe } from "@/lib/stripe";
 
 export async function POST(request: Request) {
@@ -18,8 +28,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const { quantity, color, shippingMethodId, customer, shipping } =
-      parsed.data;
+    const {
+      quantity,
+      color,
+      shippingMethodId,
+      customer,
+      shipping,
+      preorderAcknowledged,
+    } = parsed.data;
     const variant = getVariant(color);
     const shippingMethod = product.checkout.shippingMethods.find(
       (method) => method.id === shippingMethodId
@@ -28,6 +44,17 @@ export async function POST(request: Request) {
     if (!shippingMethod) {
       return NextResponse.json(
         { error: "Invalid shipping method" },
+        { status: 400 }
+      );
+    }
+
+    // The schema already refuses an unacknowledged pre-order. Re-checking here
+    // keeps that guarantee even if the schema is later relaxed: taking payment
+    // for goods that have not shipped without a recorded disclosure is the one
+    // thing this flow must never do.
+    if (preorder.enabled && !preorderAcknowledged) {
+      return NextResponse.json(
+        { error: preorderAcknowledgementError },
         { status: 400 }
       );
     }
@@ -48,30 +75,31 @@ export async function POST(request: Request) {
     const shippingAmount = shippingMethod.price;
     const total = subtotal + shippingAmount;
 
-    const lineItems: {
-      price_data: {
-        currency: string;
-        product_data: {
-          name: string;
-          description: string;
-          images?: string[];
-          metadata: Record<string, string>;
-        };
-        unit_amount: number;
-      };
-      quantity: number;
-      adjustable_quantity?: {
-        enabled: boolean;
-        minimum: number;
-        maximum: number;
-      };
-    }[] = [
+    // A pre-order is the same Stripe payment, but the customer is buying a unit
+    // that has not shipped yet. The ship date and charge timing therefore have
+    // to appear on Stripe's own Checkout page, not only on our form, and the
+    // order has to carry a marker fulfillment can filter on.
+    const preorderSuffix = preorder.enabled ? ` — ${preorder.badge}` : "";
+    const preorderDescriptionPrefix = preorder.enabled
+      ? `${preorder.badge} · ships ${preorder.estimatedShipDisplay} · `
+      : "";
+    const orderMetadata: Record<string, string> = preorder.enabled
+      ? {
+          fulfillment_type: "preorder",
+          preorder_ship_estimate: preorder.estimatedShipDate,
+          preorder_ship_display: preorder.estimatedShipDisplay,
+          preorder_charge_mode: preorder.chargeMode,
+          preorder_acknowledged_at: new Date().toISOString(),
+        }
+      : { fulfillment_type: "in_stock" };
+
+    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [
       {
         price_data: {
           currency: product.currency,
           product_data: {
-            name: `${product.brand} ${product.name} (${variant.name})`,
-            description: `${product.capacity} · ${product.iceRetention} ice retention · by ${product.manufacturer}`,
+            name: `${product.brand} ${product.name} (${variant.name})${preorderSuffix}`,
+            description: `${preorderDescriptionPrefix}${product.capacity} · ${product.iceRetention} ice retention · by ${product.manufacturer}`,
             // Stripe requires publicly reachable HTTPS URLs, so skip in local dev.
             images: siteUrl.startsWith("https://")
               ? [`${siteUrl}${variant.image.src}`]
@@ -111,7 +139,22 @@ export async function POST(request: Request) {
       });
     }
 
-    const session = await stripe.checkout.sessions.create({
+    const paymentIntentData: Stripe.Checkout.SessionCreateParams.PaymentIntentData =
+      {
+        description: preorder.enabled
+          ? `${preorder.badge} · ${product.brand} ${product.name} (${variant.name}) × ${quantity} · ships ${preorder.estimatedShipDisplay}`
+          : `${product.brand} ${product.name} (${variant.name}) × ${quantity}`,
+        metadata: orderMetadata,
+      };
+
+    // "on_ship" holds the funds and captures them at dispatch instead of
+    // charging now. Stripe authorizations lapse after about 7 days, which is
+    // why `chargeMode` defaults to charging up front.
+    if (preorder.enabled && preorder.chargeMode === "on_ship") {
+      paymentIntentData.capture_method = "manual";
+    }
+
+    const sessionParams: Stripe.Checkout.SessionCreateParams = {
       mode: "payment",
       customer_email: customer.email,
       client_reference_id: product.sku,
@@ -119,6 +162,7 @@ export async function POST(request: Request) {
       success_url: `${siteUrl}${product.checkout.successPath}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}${product.checkout.cancelPath}`,
       phone_number_collection: { enabled: true },
+      payment_intent_data: paymentIntentData,
       shipping_address_collection: {
         allowed_countries: [
           "AU",
@@ -133,6 +177,7 @@ export async function POST(request: Request) {
         ],
       },
       metadata: {
+        ...orderMetadata,
         sku: product.sku,
         product_name: `${product.brand} ${product.name}`,
         color: variant.id,
@@ -152,7 +197,24 @@ export async function POST(request: Request) {
         order_total: String(total),
         order_total_display: formatMoney(total),
       },
-    });
+    };
+
+    // Put the pre-order terms on Stripe's payment page too. The customer
+    // agreed to them on our form, but this is the screen where the card is
+    // actually charged, so it has to say what they are paying for and when it
+    // arrives.
+    if (preorder.enabled) {
+      sessionParams.custom_text = {
+        submit: {
+          message: `${preorder.badge}: ships on or around ${preorder.estimatedShipDisplay}. ${preorderChargeLine()}`,
+        },
+        after_submit: {
+          message: `Cancel any time before your unit ships for a full refund. Questions? ${product.supportEmail}`,
+        },
+      };
+    }
+
+    const session = await stripe.checkout.sessions.create(sessionParams);
 
     if (!session.url) {
       return NextResponse.json(

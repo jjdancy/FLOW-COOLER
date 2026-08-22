@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { product } from "@/data/product";
+import { preorder, product } from "@/data/product";
 
 const shippingMethodIds = product.checkout.shippingMethods.map(
   (method) => method.id
@@ -9,6 +9,9 @@ const colorIds = product.variants.map((variant) => variant.id) as [
   string,
   ...string[],
 ];
+
+export const preorderAcknowledgementError =
+  "Please confirm you understand this is a pre-order";
 
 export const checkoutSchema = z.object({
   quantity: z
@@ -31,6 +34,17 @@ export const checkoutSchema = z.object({
     postalCode: z.string().trim().min(3, "Enter a postal code"),
     country: z.string().trim().length(2, "Use a 2-letter country code"),
   }),
+  // A pre-order takes payment before the goods exist, so the customer has to
+  // tick the disclosure box before we will create a Checkout Session. Checked
+  // here rather than only in the form so the API cannot be called around it.
+  // Ignored while pre-orders are switched off.
+  preorderAcknowledged: z
+    .boolean()
+    .default(false)
+    .refine(
+      (value) => !preorder.enabled || value,
+      preorderAcknowledgementError
+    ),
 });
 
 export type CheckoutPayload = z.infer<typeof checkoutSchema>;

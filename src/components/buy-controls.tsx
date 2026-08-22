@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { product } from "@/data/product";
+import { buyCtaLabel, product } from "@/data/product";
 import { useColor } from "@/components/color-provider";
 import { useQuantity } from "@/components/quantity-provider";
+import { PreorderNotice } from "@/components/preorder-notice";
 import { SwapLabel } from "@/components/swap-label";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -62,7 +63,7 @@ export function BuyControls({ variant = "hero" }: BuyControlsProps) {
           )}
         >
           <SwapLabel
-            idle={product.ctas.buyNow.label}
+            idle={buyCtaLabel}
             pending="Hold tight"
             isPending={pending}
           />
@@ -123,7 +124,7 @@ export function BuyControls({ variant = "hero" }: BuyControlsProps) {
           )}
         >
           <SwapLabel
-            idle={product.ctas.buyNow.label}
+            idle={buyCtaLabel}
             pending="Hold tight"
             isPending={pending}
           />
@@ -138,6 +139,7 @@ export function BuyControls({ variant = "hero" }: BuyControlsProps) {
           {product.ctas.viewSpecs.label}
         </Link>
       </div>
+      <PreorderNotice variant="line" />
       <p className="text-xs text-muted-foreground">
         Order {product.checkout.minQuantity}–{product.checkout.maxQuantity}{" "}
         units. You can adjust quantity again in Stripe Checkout.

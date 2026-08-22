@@ -1,6 +1,7 @@
-import { product } from "@/data/product";
+import { buyCtaLabel, product } from "@/data/product";
 import { CtaLink } from "@/components/cta-link";
 import { FadeIn } from "@/components/fade-in";
+import { PreorderNotice } from "@/components/preorder-notice";
 
 export function FinalCta() {
   return (
@@ -19,13 +20,12 @@ export function FinalCta() {
             Order 1–{product.checkout.maxQuantity} units.
           </p>
           <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <CtaLink href={product.ctas.buyNow.href}>
-              {product.ctas.buyNow.label}
-            </CtaLink>
+            <CtaLink href={product.ctas.buyNow.href}>{buyCtaLabel}</CtaLink>
             <CtaLink href={product.ctas.wholesale.href} variant="outline">
               {product.ctas.wholesale.label}
             </CtaLink>
           </div>
+          <PreorderNotice variant="line" className="mt-6" />
         </FadeIn>
       </div>
     </section>

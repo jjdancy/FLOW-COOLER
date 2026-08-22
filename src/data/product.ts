@@ -349,3 +349,131 @@ export function formatMoney(
     currency: currency.toUpperCase(),
   }).format(cents / 100);
 }
+
+export type PreorderChargeMode = "now" | "on_ship";
+
+export type PreorderFaq = { question: string; answer: string };
+
+export type PreorderConfig = {
+  /**
+   * Master switch. Flip to false the day stock lands and every pre-order
+   * badge, notice, and checkout disclosure disappears with it.
+   */
+  enabled: boolean;
+  /** Short label for badges and pills. */
+  badge: string;
+  /** Button label that replaces "Buy Now" while pre-orders are open. */
+  ctaLabel: string;
+  /**
+   * "now" charges the full amount when the customer orders. This is the
+   * normal pre-order model and what the site ships with.
+   *
+   * "on_ship" only places a hold on the card and captures it when the unit
+   * ships. Card authorizations expire after about 7 days, so only use this
+   * if you can ship inside a week — otherwise the hold lapses and the sale
+   * is lost.
+   */
+  chargeMode: PreorderChargeMode;
+  /** ISO date (YYYY-MM-DD) you expect to start shipping. Drives structured data. */
+  estimatedShipDate: string;
+  /** How that date is written for customers. */
+  estimatedShipDisplay: string;
+  /** One-liner shown next to prices and buy buttons. */
+  shipNote: string;
+  /** Fuller explanation for the checkout page and confirmation email/screen. */
+  summary: string;
+  /** Terms shown at checkout and on the policies page. */
+  terms: string[];
+  /** Days after ordering that a customer can cancel for a full refund. */
+  cancellationWindowDays: number;
+  /** FAQ entries added to the landing page while pre-orders are open. */
+  faqs: PreorderFaq[];
+};
+
+/**
+ * Pre-order settings.
+ *
+ * Sells units before stock is on hand: the customer pays through the same
+ * Stripe Checkout flow, and the order is tagged as a pre-order so
+ * fulfillment can tell it apart from an in-stock sale.
+ *
+ * BEFORE GOING LIVE, replace `estimatedShipDate` and the display strings
+ * below with the real date you can ship by. Taking payment for goods you
+ * have not shipped yet obliges you — under Australian Consumer Law, and the
+ * FTC Mail Order Rule for US buyers — to give a specific, good-faith
+ * shipping estimate and to let the customer cancel for a refund if it slips.
+ * The copy here assumes you honour both.
+ */
+export const preorder: PreorderConfig = {
+  enabled: true,
+  badge: "Pre-order",
+  ctaLabel: "Pre-order Now",
+  chargeMode: "now",
+  // PLACEHOLDER — set to your real first-ship date before launch.
+  estimatedShipDate: "2026-10-15",
+  estimatedShipDisplay: "October 15, 2026",
+  shipNote: "Pre-order now, ships October 15, 2026",
+  summary:
+    "This is a pre-order: you are reserving a unit from our next production run. We ship from Australia starting October 15, 2026, in the order pre-orders were placed.",
+  terms: [
+    "Estimated first shipment is October 15, 2026. Pre-orders ship in the order they were placed.",
+    "Cancel any time before your unit ships for a full refund, no questions asked.",
+    "If the ship date slips by more than 30 days, we will email you and you can keep waiting or take a full refund.",
+    "Pre-order pricing is locked at the price you paid, even if the retail price rises before shipping.",
+  ],
+  cancellationWindowDays: 30,
+  faqs: [
+    {
+      question: "When will my pre-order ship?",
+      answer:
+        "We expect to start shipping October 15, 2026. Pre-orders ship in the order they were placed, from Australia. You will get an email with tracking as soon as your unit leaves the warehouse.",
+    },
+    {
+      question: "When am I charged for a pre-order?",
+      answer:
+        "Your card is charged in full at checkout, which is what reserves your unit and locks in your price. You are not charged again when it ships.",
+    },
+    {
+      question: "Can I cancel a pre-order?",
+      answer:
+        "Yes. Email us any time before your unit ships and we will refund you in full through Stripe, typically within 5–10 business days. If our ship date slips by more than 30 days we will contact you and you can cancel then too.",
+    },
+  ],
+};
+
+/**
+ * Label for every buy button on the site. Pre-order copy takes over
+ * automatically while `preorder.enabled` is true.
+ */
+export const buyCtaLabel: string = preorder.enabled
+  ? preorder.ctaLabel
+  : product.ctas.buyNow.label;
+
+/**
+ * When the customer's card is actually charged, phrased for customers.
+ *
+ * Derived from `chargeMode` rather than written by hand so the promise on the
+ * page always matches what the Stripe session does.
+ */
+export function preorderChargeLine(): string {
+  return preorder.chargeMode === "on_ship"
+    ? "Your card is authorized today and only charged when your unit ships."
+    : "Your card is charged in full today, when you place the pre-order, not when the unit ships.";
+}
+
+/** Text of the disclosure the customer must agree to before paying. */
+export function preorderAcknowledgementText(): string {
+  return preorder.chargeMode === "on_ship"
+    ? `I understand this is a pre-order, that my card is authorized today, and that it is charged when my unit ships on or around ${preorder.estimatedShipDisplay}.`
+    : `I understand this is a pre-order, that my card is charged today, and that my unit ships on or around ${preorder.estimatedShipDisplay}.`;
+}
+
+/** Every pre-order term shown to the customer, charge timing first. */
+export function preorderTerms(): string[] {
+  return [preorderChargeLine(), ...preorder.terms];
+}
+
+/** FAQ entries for the landing page, with pre-order questions first. */
+export function faqEntries(): readonly PreorderFaq[] {
+  return preorder.enabled ? [...preorder.faqs, ...product.faqs] : product.faqs;
+}

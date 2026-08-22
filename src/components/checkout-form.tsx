@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useMemo, useState, useTransition } from "react";
 import {
+  preorder,
+  preorderAcknowledgementText,
   product,
   formatMoney,
   getVariant,
@@ -10,6 +12,8 @@ import {
   type ShippingMethodId,
 } from "@/data/product";
 import { ColorSelector } from "@/components/color-selector";
+import { PreorderNotice } from "@/components/preorder-notice";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -63,6 +67,7 @@ export function CheckoutForm({
     product.checkout.shippingMethods[0].id
   );
   const [form, setForm] = useState<FormState>(initialForm);
+  const [preorderAcknowledged, setPreorderAcknowledged] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -113,6 +118,7 @@ export function CheckoutForm({
             email: form.email,
             phone: form.phone,
           },
+          preorderAcknowledged,
           shipping: {
             line1: form.line1,
             line2: form.line2 || undefined,
@@ -418,6 +424,33 @@ export function CheckoutForm({
           </FieldGroup>
         </FieldSet>
 
+        {preorder.enabled ? (
+          <Field
+            data-invalid={!!fieldErrors["preorderAcknowledged"] || undefined}
+          >
+            <label
+              className={cn(
+                "flex cursor-pointer items-start gap-3 rounded-lg border border-brand/30 bg-brand/5 p-4 transition",
+                fieldErrors["preorderAcknowledged"] &&
+                  "border-destructive/50 bg-destructive/5"
+              )}
+            >
+              <Checkbox
+                checked={preorderAcknowledged}
+                onCheckedChange={(checked) => setPreorderAcknowledged(checked)}
+                aria-invalid={!!fieldErrors["preorderAcknowledged"]}
+                className="mt-0.5"
+              />
+              <span className="text-sm leading-relaxed text-foreground">
+                {preorderAcknowledgementText()}
+              </span>
+            </label>
+            {fieldErrors["preorderAcknowledged"] ? (
+              <FieldError>{fieldErrors["preorderAcknowledged"]}</FieldError>
+            ) : null}
+          </Field>
+        ) : null}
+
         {formError ? (
           <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
             {formError}
@@ -439,7 +472,10 @@ export function CheckoutForm({
       </form>
 
       <aside className="order-1 h-fit rounded-lg border border-border bg-card p-6 lg:sticky lg:top-8 lg:order-2">
-        <h2 className="headline text-xl">Order summary</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="headline text-xl">Order summary</h2>
+          <PreorderNotice variant="badge" />
+        </div>
 
         <div className="mt-6 flex gap-4">
           <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-background">
@@ -482,6 +518,8 @@ export function CheckoutForm({
           <p className="text-base font-semibold">Total</p>
           <p className="headline text-2xl">{formatMoney(total)}</p>
         </div>
+
+        <PreorderNotice variant="panel" className="mt-6" />
 
         <ul className="mt-5 space-y-2 text-xs leading-relaxed text-muted-foreground">
           {product.shippingNotes.slice(0, 3).map((note) => (

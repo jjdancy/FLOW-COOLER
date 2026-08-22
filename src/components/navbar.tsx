@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { product } from "@/data/product";
+import { buyCtaLabel, product } from "@/data/product";
 import { CtaLink } from "@/components/cta-link";
 import { cn } from "@/lib/utils";
 
@@ -68,7 +68,7 @@ export function Navbar() {
           href={product.ctas.buyNow.href}
           className="hidden h-10 px-5 text-sm sm:inline-flex"
         >
-          {product.ctas.buyNow.label}
+          {buyCtaLabel}
         </CtaLink>
 
         <button
@@ -112,7 +112,7 @@ export function Navbar() {
             )}
           </nav>
           <CtaLink href={product.ctas.buyNow.href} className="mt-5 w-full">
-            {product.ctas.buyNow.label}
+            {buyCtaLabel}
           </CtaLink>
         </div>
       ) : null}

@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { product } from "@/data/product";
+import { buyCtaLabel, product } from "@/data/product";
 import { useColor } from "@/components/color-provider";
+import { PreorderNotice } from "@/components/preorder-notice";
 import { SwapLabel } from "@/components/swap-label";
 import { buttonVariants } from "@/components/ui/button";
 import { gsap, useGSAP, withMotion } from "@/lib/gsap";
@@ -56,9 +57,12 @@ export function Hero() {
       </div>
 
       <div className="animate-rise relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-4 pt-28 pb-20 text-center sm:px-6 lg:px-8 lg:pt-28 lg:pb-14">
-        <p className="label-caps text-[11px] tracking-[0.32em] text-brand">
-          Product No. {product.model}
-        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <p className="label-caps text-[11px] tracking-[0.32em] text-brand">
+            Product No. {product.model}
+          </p>
+          <PreorderNotice variant="badge" />
+        </div>
 
         <h1 className="headline mt-6 max-w-[16ch] text-[clamp(2.75rem,9vw,7rem)] text-balance">
           {product.tagline}
@@ -126,11 +130,13 @@ export function Hero() {
           )}
         >
           <SwapLabel
-            idle={`${product.ctas.buyNow.label} · ${product.priceDisplay}`}
+            idle={`${buyCtaLabel} · ${product.priceDisplay}`}
             pending="Hold tight"
             isPending={pending}
           />
         </Link>
+
+        <PreorderNotice variant="line" className="mt-4 justify-center" />
 
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-2">
           {product.trustBadges.map((badge) => (

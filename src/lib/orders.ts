@@ -12,6 +12,15 @@ export type StoredOrder = {
   amountTotal: number | null;
   currency: string | null;
   shippingCountry: string | null;
+  /** True when this was sold as a pre-order rather than from stock. */
+  isPreorder: boolean;
+  /**
+   * The ship estimate quoted at the moment of purchase, kept per order rather
+   * than read back from config: the config date moves as production shifts,
+   * but the customer is owed the date they were actually shown.
+   */
+  preorderShipEstimate: string | null;
+  preorderShipDisplay: string | null;
   createdAt: string;
 };
 

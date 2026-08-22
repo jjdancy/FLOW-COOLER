@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { product } from "@/data/product";
+import { preorder, preorderTerms, product } from "@/data/product";
 import { PageShell } from "@/components/page-shell";
 
 export const metadata: Metadata = {
@@ -7,12 +7,13 @@ export const metadata: Metadata = {
   description: `Shipping, returns, privacy, and terms for the ${product.brand} ${product.name}.`,
 };
 
-const sections = [
+const sections: { id: string; label: string }[] = [
+  ...(preorder.enabled ? [{ id: "preorder", label: "Pre-orders" }] : []),
   { id: "shipping", label: "Shipping" },
   { id: "returns", label: "Returns" },
   { id: "privacy", label: "Privacy" },
   { id: "terms", label: "Terms" },
-] as const;
+];
 
 export default function PoliciesPage() {
   return (
@@ -39,6 +40,55 @@ export default function PoliciesPage() {
         </nav>
 
         <div className="mt-12 space-y-16">
+          {preorder.enabled ? (
+            <section id="preorder" className="scroll-mt-28">
+              <h2 className="headline text-[clamp(1.75rem,4vw,2.5rem)]">
+                Pre-orders
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                What you agree to when you reserve a {product.name}
+              </p>
+              <div className="mt-6 space-y-6 text-base leading-relaxed text-muted-foreground">
+                <p>{preorder.summary}</p>
+                <h3 className="headline text-xl text-foreground">
+                  Pre-order terms
+                </h3>
+                <ul className="list-disc space-y-2 pl-5">
+                  {preorderTerms().map((term) => (
+                    <li key={term}>{term}</li>
+                  ))}
+                </ul>
+                <h3 className="headline text-xl text-foreground">
+                  Cancelling a pre-order
+                </h3>
+                <p>
+                  Email{" "}
+                  <a
+                    href={`mailto:${product.supportEmail}`}
+                    className="text-foreground underline-offset-4 hover:underline"
+                  >
+                    {product.supportEmail}
+                  </a>{" "}
+                  with your order reference any time before your unit ships and
+                  we will cancel it and refund you in full through Stripe,
+                  typically within 5–10 business days.
+                </p>
+                <h3 className="headline text-xl text-foreground">
+                  If the ship date moves
+                </h3>
+                <p>
+                  Our current estimate is {preorder.estimatedShipDisplay}. If
+                  that slips by more than {preorder.cancellationWindowDays} days
+                  we will email you with the new date, and you can either keep
+                  your place in the queue or cancel for a full refund. Your
+                  statutory rights under Australian Consumer Law, and equivalent
+                  consumer protections in your country, are not affected by
+                  these terms.
+                </p>
+              </div>
+            </section>
+          ) : null}
+
           <section id="shipping" className="scroll-mt-28">
             <h2 className="headline text-[clamp(1.75rem,4vw,2.5rem)]">Shipping</h2>
             <p className="mt-2 text-sm text-muted-foreground">

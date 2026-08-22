@@ -1,4 +1,4 @@
-import { product } from "@/data/product";
+import { faqEntries } from "@/data/product";
 import { FadeIn } from "@/components/fade-in";
 import {
   Accordion,
@@ -8,6 +8,8 @@ import {
 } from "@/components/ui/accordion";
 
 export function Faq() {
+  const faqs = faqEntries();
+
   return (
     <section id="faq" className="bg-background py-8 sm:py-10 lg:py-12">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -21,8 +23,8 @@ export function Faq() {
           </FadeIn>
 
           <FadeIn delayMs={100}>
-            <Accordion defaultValue={[product.faqs[0].question]}>
-              {product.faqs.map((faq) => (
+            <Accordion defaultValue={[faqs[0].question]}>
+              {faqs.map((faq) => (
                 <AccordionItem key={faq.question} value={faq.question}>
                   <AccordionTrigger className="headline py-6 text-lg text-foreground hover:no-underline sm:text-xl">
                     {faq.question}

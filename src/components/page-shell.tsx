@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { product } from "@/data/product";
+import { buyCtaLabel, product } from "@/data/product";
 import { CtaLink } from "@/components/cta-link";
 import { Footer } from "@/components/footer";
 
@@ -36,7 +36,7 @@ export function PageShell({
                 href={product.ctas.buyNow.href}
                 className="h-10 px-5 text-sm"
               >
-                {product.ctas.buyNow.label}
+                {buyCtaLabel}
               </CtaLink>
             ) : (
               <Link

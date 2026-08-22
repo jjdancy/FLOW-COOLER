@@ -97,11 +97,16 @@ export async function POST(request: Request) {
           session.customer_details?.address?.country ??
           session.metadata?.shipping_country ??
           null,
+        isPreorder: session.metadata?.fulfillment_type === "preorder",
+        preorderShipEstimate: session.metadata?.preorder_ship_estimate ?? null,
+        preorderShipDisplay: session.metadata?.preorder_ship_display ?? null,
         createdAt: new Date().toISOString(),
       });
 
       console.info("Stripe order fulfilled:", {
         sessionId: order.sessionId,
+        isPreorder: order.isPreorder,
+        shipEstimate: order.preorderShipEstimate,
         quantity: order.quantity,
         initialQuantity: order.initialQuantity,
         amountTotal: order.amountTotal,
