@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { product } from "@/data/product";
 import { FadeIn } from "@/components/fade-in";
-import { SectionHeading } from "@/components/section-heading";
 
 type UseCase = (typeof product.useCases)[number];
 type FeaturedUseCase = Extract<UseCase, { image: string }>;
@@ -15,83 +14,63 @@ export function UseCases() {
   const rest = product.useCases.filter((item) => !hasImage(item));
 
   return (
-    <section id="use-cases" className="bg-slate-50 py-20 sm:py-28">
+    <section id="use-cases" className="bg-background py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <FadeIn>
-          <SectionHeading
-            eyebrow="Outdoors"
-            title="Made for the days you actually live"
-            description="Game day, backyard BBQ, picnic in the park. Cold drinks and a playlist that travels with you."
-          />
+          <h2 className="headline max-w-4xl text-[clamp(2.5rem,7vw,5rem)] text-foreground">
+            Made for the days you actually live
+          </h2>
         </FadeIn>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-3">
+        <div className="mt-16 grid gap-8 lg:grid-cols-3">
           {featured.map((useCase, index) => (
-            <FadeIn key={useCase.title} delayMs={index * 70}>
+            <FadeIn key={useCase.title} delayMs={index * 80}>
               <article className="group">
-                <div className="relative aspect-square overflow-hidden bg-slate-200">
+                <div className="relative aspect-square overflow-hidden rounded-lg bg-card">
                   <Image
                     src={useCase.image}
                     alt={useCase.imageAlt}
                     fill
-                    className="object-contain transition duration-700 group-hover:scale-[1.02]"
+                    className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                     sizes="(max-width: 1024px) 100vw, 33vw"
                   />
+                  {/* Source photos carry a baked-in white corner; this vignette
+                      settles them onto the dark ground. */}
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top_left,var(--background)_2%,color-mix(in_oklab,var(--background)_70%,transparent)_28%,transparent_52%)]"
+                  />
                 </div>
-                <div className="pt-5">
-                  <h3 className="font-display text-2xl tracking-tight">
-                    {useCase.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    {useCase.description}
-                  </p>
-                </div>
+                <h3 className="headline mt-7 text-2xl text-foreground sm:text-3xl">
+                  {useCase.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {useCase.description}
+                </p>
               </article>
             </FadeIn>
           ))}
         </div>
 
-        <FadeIn delayMs={120} className="mt-4 border-t border-border pt-6 sm:mt-5 sm:pt-7">
-          <p className="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+        <FadeIn delayMs={120} className="mt-20">
+          <p className="label-caps text-[11px] tracking-[0.28em] text-brand">
             Also for
           </p>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
+          <ul className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
             {rest.map((useCase) => (
-              <li key={useCase.title} className="min-w-0">
-                <p className="font-display text-xl tracking-tight text-foreground">
+              <li
+                key={useCase.title}
+                className="min-w-0 border-t border-foreground/25 pt-5"
+              >
+                <p className="headline text-lg text-foreground">
                   {useCase.title === "Hiking staging" ? "Hiking" : useCase.title}
                 </p>
-                <p className="mt-1 text-sm leading-snug text-muted-foreground">
+                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
                   {useCase.description}
                 </p>
               </li>
             ))}
           </ul>
-
-          <p className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
-            <span>Available in</span>
-            {product.colors.map((color, index) => (
-              <span
-                key={color}
-                className="inline-flex items-center gap-2 text-foreground"
-              >
-                {index > 0 ? (
-                  <span className="text-muted-foreground" aria-hidden>
-                    ·
-                  </span>
-                ) : null}
-                <span
-                  className="size-2.5 rounded-full border border-black/10"
-                  style={{
-                    backgroundColor:
-                      color === "White" ? "#F5F6F7" : "#2563EB",
-                  }}
-                  aria-hidden
-                />
-                {color}
-              </span>
-            ))}
-          </p>
         </FadeIn>
       </div>
     </section>

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { product, formatMoney } from "@/data/product";
 import { CtaLink } from "@/components/cta-link";
 import { PageShell } from "@/components/page-shell";
@@ -56,10 +55,10 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
   return (
     <PageShell>
       <div className="mx-auto flex max-w-2xl flex-col px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-        <p className="text-xs font-semibold tracking-[0.2em] text-brand uppercase">
+        <p className="label-caps text-[11px] tracking-[0.28em] text-brand">
           Payment received
         </p>
-        <h1 className="mt-4 font-display text-4xl tracking-tight sm:text-5xl">
+        <h1 className="headline mt-6 text-[clamp(2.25rem,6vw,3.5rem)]">
           Thank you. Your order is confirmed.
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
@@ -68,7 +67,7 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
           and shipping updates.
         </p>
 
-        <div className="mt-8 space-y-3 border border-border bg-slate-50 p-5 text-sm leading-relaxed text-muted-foreground">
+        <div className="mt-10 space-y-3 rounded-lg border border-border bg-card p-6 text-sm leading-relaxed text-muted-foreground">
           {colorName ? (
             <p>
               <span className="font-semibold text-foreground">Color:</span>{" "}
@@ -116,15 +115,10 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-          <CtaLink href="/" className="bg-brand text-white hover:bg-brand/90">
-            Back to product
-          </CtaLink>
-          <Link
-            href="/policies#shipping"
-            className="inline-flex h-12 items-center justify-center rounded-md border border-border px-7 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
-          >
+          <CtaLink href="/">Back to product</CtaLink>
+          <CtaLink href="/policies#shipping" variant="outline">
             Shipping info
-          </Link>
+          </CtaLink>
         </div>
       </div>
     </PageShell>

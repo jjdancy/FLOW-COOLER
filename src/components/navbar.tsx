@@ -10,10 +10,10 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "#benefits", label: "Benefits" },
+  { href: "#colorways", label: "Colorways" },
   { href: "#use-cases", label: "Outdoors" },
   { href: "#specs", label: "Specs" },
   { href: "#faq", label: "FAQ" },
-  { href: "/policies", label: "Policies" },
 ];
 
 export function Navbar() {
@@ -24,7 +24,7 @@ export function Navbar() {
       <div
         className={cn(
           "mx-auto flex h-28 max-w-6xl items-center justify-between px-4 sm:h-32 sm:px-6 lg:h-36 lg:px-8",
-          open && "relative z-10 bg-slate-950 md:bg-transparent"
+          open && "relative z-10 bg-background md:bg-transparent"
         )}
       >
         <Link
@@ -42,13 +42,13 @@ export function Navbar() {
           />
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-9 md:flex">
           {links.map((link) =>
             link.href.startsWith("#") ? (
               <a
                 key={link.href}
                 href={link.href}
-                className="text-sm text-white/70 transition-colors hover:text-white"
+                className="label-caps text-xs tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
               >
                 {link.label}
               </a>
@@ -56,7 +56,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-sm text-white/70 transition-colors hover:text-white"
+                className="label-caps text-xs tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
               >
                 {link.label}
               </Link>
@@ -66,7 +66,7 @@ export function Navbar() {
 
         <CtaLink
           href={product.ctas.buyNow.href}
-          className="hidden h-10 bg-white px-4 text-sm text-slate-950 hover:bg-white/90 sm:inline-flex"
+          className="hidden h-10 px-5 text-sm sm:inline-flex"
         >
           {product.ctas.buyNow.label}
         </CtaLink>
@@ -76,7 +76,7 @@ export function Navbar() {
           onClick={() => setOpen((value) => !value)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
-          className="flex size-11 shrink-0 items-center justify-center rounded-md text-white transition hover:bg-white/10 md:hidden"
+          className="flex size-11 shrink-0 items-center justify-center rounded-lg text-foreground transition hover:bg-card md:hidden"
         >
           {open ? (
             <X className="size-6" aria-hidden />
@@ -87,15 +87,15 @@ export function Navbar() {
       </div>
 
       {open ? (
-        <div className="border-t border-white/10 bg-slate-950 px-4 pb-6 md:hidden">
-          <nav className="flex flex-col divide-y divide-white/10">
+        <div className="border-t border-border bg-background px-4 pb-6 md:hidden">
+          <nav className="flex flex-col divide-y divide-border">
             {links.map((link) =>
               link.href.startsWith("#") ? (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="py-4 text-base font-medium text-white/80 transition-colors hover:text-white"
+                  className="headline py-4 text-xl text-foreground/85 transition-colors hover:text-foreground"
                 >
                   {link.label}
                 </a>
@@ -104,17 +104,14 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="py-4 text-base font-medium text-white/80 transition-colors hover:text-white"
+                  className="headline py-4 text-xl text-foreground/85 transition-colors hover:text-foreground"
                 >
                   {link.label}
                 </Link>
               )
             )}
           </nav>
-          <CtaLink
-            href={product.ctas.buyNow.href}
-            className="mt-4 h-12 w-full bg-brand text-white hover:bg-brand/90"
-          >
+          <CtaLink href={product.ctas.buyNow.href} className="mt-5 w-full">
             {product.ctas.buyNow.label}
           </CtaLink>
         </div>

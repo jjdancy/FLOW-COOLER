@@ -427,7 +427,7 @@ export function CheckoutForm({
         <Button
           type="submit"
           disabled={isPending}
-          className="h-12 w-full rounded-md bg-brand text-base font-semibold text-white hover:bg-brand/90"
+          className="label-caps h-13 w-full rounded-lg text-base"
         >
           {isPending ? "Redirecting to Stripe…" : "Continue to secure payment"}
         </Button>
@@ -438,11 +438,11 @@ export function CheckoutForm({
         </p>
       </form>
 
-      <aside className="order-1 h-fit border border-border bg-slate-50 p-5 sm:p-6 lg:sticky lg:top-8 lg:order-2">
-        <h2 className="font-display text-xl tracking-tight">Order summary</h2>
+      <aside className="order-1 h-fit rounded-lg border border-border bg-card p-6 lg:sticky lg:top-8 lg:order-2">
+        <h2 className="headline text-xl">Order summary</h2>
 
-        <div className="mt-5 flex gap-4">
-          <div className="relative size-20 shrink-0 overflow-hidden bg-slate-950">
+        <div className="mt-6 flex gap-4">
+          <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-background">
             <Image
               key={variant.image.src}
               src={variant.image.src}
@@ -480,9 +480,7 @@ export function CheckoutForm({
 
         <div className="flex items-baseline justify-between gap-4">
           <p className="text-base font-semibold">Total</p>
-          <p className="font-display text-2xl tracking-tight">
-            {formatMoney(total)}
-          </p>
+          <p className="headline text-2xl">{formatMoney(total)}</p>
         </div>
 
         <ul className="mt-5 space-y-2 text-xs leading-relaxed text-muted-foreground">

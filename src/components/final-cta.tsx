@@ -4,33 +4,25 @@ import { FadeIn } from "@/components/fade-in";
 
 export function FinalCta() {
   return (
-    <section className="relative overflow-hidden bg-slate-950 py-20 text-white sm:py-28">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(59,130,246,0.22),transparent_60%)]" />
-      <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+    <section className="bg-background py-20 sm:py-24 lg:py-32">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <FadeIn>
-          <p className="text-xs font-semibold tracking-[0.22em] text-blue-300 uppercase">
+          <p className="label-caps text-[11px] tracking-[0.28em] text-brand">
             Ready when you are
           </p>
-          <h2 className="mt-4 font-display text-3xl tracking-tight text-balance sm:text-4xl md:text-5xl">
+          <h2 className="headline mt-8 max-w-4xl text-[clamp(2.75rem,8vw,5.5rem)] text-foreground">
             Take the {product.name} outdoors
           </h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
+          <p className="mt-9 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             {product.iceRetention} ice retention. {product.capacity} capacity.
             Waterproof, insulated, and sound-ready, from {product.priceDisplay}.
             Order 1–{product.checkout.maxQuantity} units.
           </p>
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <CtaLink
-              href={product.ctas.buyNow.href}
-              className="bg-brand text-white hover:bg-brand/90"
-            >
+          <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <CtaLink href={product.ctas.buyNow.href}>
               {product.ctas.buyNow.label}
             </CtaLink>
-            <CtaLink
-              href={product.ctas.wholesale.href}
-              variant="outline"
-              className="border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white"
-            >
+            <CtaLink href={product.ctas.wholesale.href} variant="outline">
               {product.ctas.wholesale.label}
             </CtaLink>
           </div>

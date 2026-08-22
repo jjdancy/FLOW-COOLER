@@ -27,13 +27,13 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
     <PageShell showBuy={false}>
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <div className="mb-10 max-w-2xl">
-          <p className="text-xs font-semibold tracking-[0.2em] text-brand uppercase">
+          <p className="label-caps text-[11px] tracking-[0.28em] text-brand">
             Checkout
           </p>
-          <h1 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
+          <h1 className="headline mt-5 text-[clamp(2rem,5vw,3rem)]">
             Order the {product.name}
           </h1>
-          <p className="mt-3 text-muted-foreground">
+          <p className="mt-5 text-muted-foreground">
             Confirm your details, choose shipping, then pay securely with Stripe.
             You can still change quantity (1–
             {product.checkout.maxQuantity}) on the Stripe Checkout page.

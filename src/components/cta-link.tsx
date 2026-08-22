@@ -20,7 +20,7 @@ export function CtaLink({
 }: CtaLinkProps) {
   const classes = cn(
     buttonVariants({ variant, size: "lg" }),
-    "h-12 rounded-md px-7 text-base font-semibold",
+    "label-caps h-13 rounded-lg px-8 text-base",
     className
   );
 

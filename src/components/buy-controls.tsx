@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { product } from "@/data/product";
 import { useColor } from "@/components/color-provider";
 import { useQuantity } from "@/components/quantity-provider";
+import { SwapLabel } from "@/components/swap-label";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +17,7 @@ export function BuyControls({ variant = "hero" }: BuyControlsProps) {
   const { quantity, increment, decrement, setQuantity, subtotalDisplay } =
     useQuantity();
   const { colorId } = useColor();
+  const [pending, setPending] = useState(false);
 
   const checkoutHref = `${product.ctas.buyNow.href}?quantity=${quantity}&color=${colorId}`;
 
@@ -25,19 +28,19 @@ export function BuyControls({ variant = "hero" }: BuyControlsProps) {
           <Button
             type="button"
             variant="outline"
-            className="size-9 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            className="size-9 rounded-lg"
             onClick={decrement}
             aria-label="Decrease quantity"
           >
             −
           </Button>
-          <span className="w-6 text-center text-sm font-semibold text-white">
+          <span className="w-6 text-center text-sm font-semibold">
             {quantity}
           </span>
           <Button
             type="button"
             variant="outline"
-            className="size-9 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            className="size-9 rounded-lg"
             onClick={increment}
             aria-label="Increase quantity"
           >
@@ -45,35 +48,40 @@ export function BuyControls({ variant = "hero" }: BuyControlsProps) {
           </Button>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-white">
-            {subtotalDisplay}
-          </p>
-          <p className="text-xs text-white/60">
+          <p className="headline truncate text-lg">{subtotalDisplay}</p>
+          <p className="text-xs text-muted-foreground">
             {quantity} × {product.priceDisplay}
           </p>
         </div>
         <Link
           href={checkoutHref}
+          onClick={() => setPending(true)}
           className={cn(
             buttonVariants({ size: "lg" }),
-            "h-11 shrink-0 rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand/90"
+            "label-caps h-11 shrink-0 rounded-lg px-5 text-sm"
           )}
         >
-          {product.ctas.buyNow.label}
+          <SwapLabel
+            idle={product.ctas.buyNow.label}
+            pending="Hold tight"
+            isPending={pending}
+          />
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="mt-8 space-y-4">
+    <div className="mt-9 space-y-5">
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
-          <span className="text-sm text-white/60">Qty</span>
+          <span className="label-caps text-[11px] tracking-[0.18em] text-muted-foreground">
+            Qty
+          </span>
           <Button
             type="button"
             variant="outline"
-            className="size-11 border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            className="size-11 rounded-lg"
             onClick={decrement}
             aria-label="Decrease quantity"
           >
@@ -85,50 +93,54 @@ export function BuyControls({ variant = "hero" }: BuyControlsProps) {
             max={product.checkout.maxQuantity}
             value={quantity}
             onChange={(event) =>
-              setQuantity(Number(event.target.value) || product.checkout.minQuantity)
+              setQuantity(
+                Number(event.target.value) || product.checkout.minQuantity
+              )
             }
-            className="h-11 w-16 rounded-md border border-white/25 bg-transparent text-center text-base font-semibold text-white outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/40"
+            className="h-11 w-16 rounded-lg border border-input bg-transparent text-center text-base font-semibold text-foreground outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/40"
             aria-label="Quantity"
           />
           <Button
             type="button"
             variant="outline"
-            className="size-11 border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            className="size-11 rounded-lg"
             onClick={increment}
             aria-label="Increase quantity"
           >
             +
           </Button>
         </div>
-        <p className="font-display text-2xl tracking-tight text-white">
-          {subtotalDisplay}
-        </p>
+        <p className="headline text-3xl">{subtotalDisplay}</p>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Link
           href={checkoutHref}
+          onClick={() => setPending(true)}
           className={cn(
             buttonVariants({ size: "lg" }),
-            "h-12 rounded-md bg-brand px-7 text-base font-semibold text-white hover:bg-brand/90"
+            "label-caps h-13 rounded-lg px-8 text-base"
           )}
         >
-          {product.ctas.buyNow.label}
+          <SwapLabel
+            idle={product.ctas.buyNow.label}
+            pending="Hold tight"
+            isPending={pending}
+          />
         </Link>
         <Link
           href={product.ctas.viewSpecs.href}
           className={cn(
             buttonVariants({ variant: "outline", size: "lg" }),
-            "h-12 rounded-md border-white/25 bg-transparent px-7 text-base font-semibold text-white hover:bg-white/10 hover:text-white"
+            "label-caps h-13 rounded-lg px-8 text-base"
           )}
         >
           {product.ctas.viewSpecs.label}
         </Link>
       </div>
-      <p className="text-xs text-white/45">
-        Order {product.checkout.minQuantity}–
-        {product.checkout.maxQuantity} units. You can adjust quantity again in
-        Stripe Checkout.
+      <p className="text-xs text-muted-foreground">
+        Order {product.checkout.minQuantity}–{product.checkout.maxQuantity}{" "}
+        units. You can adjust quantity again in Stripe Checkout.
       </p>
     </div>
   );

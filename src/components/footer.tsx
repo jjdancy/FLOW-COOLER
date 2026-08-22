@@ -9,65 +9,86 @@ const legalLinks = [
   { href: "/policies#terms", label: "Terms" },
 ];
 
+const siteLinks = [
+  { href: "#benefits", label: "Benefits" },
+  { href: "#colorways", label: "Colorways" },
+  { href: "#use-cases", label: "Outdoors" },
+  { href: "#specs", label: "Specs" },
+  { href: "#faq", label: "FAQ" },
+];
+
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-slate-950 pb-24 text-white md:pb-10">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_1fr_1fr] lg:px-8">
-        <div>
-          <div className="relative -ml-1 h-20 w-40">
-            <Image
-              src={product.logo.src}
-              alt={product.logo.alt}
-              fill
-              className="object-contain object-left"
-              sizes="160px"
-            />
-          </div>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">
-            {product.brand} by {product.manufacturer}: premium outdoor speaker
-            cooler for cold storage and built-in entertainment. Based in{" "}
-            {product.basedIn}, shipping from {product.shipsFrom}.
-          </p>
-          <p className="mt-4 text-sm text-white/55">
-            Support:{" "}
+    <footer className="border-t border-border bg-background pb-28 text-foreground md:pb-12">
+      <div className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 lg:px-8 lg:pt-28">
+        <div className="grid gap-14 lg:grid-cols-[1.4fr_1fr_1fr]">
+          <div>
+            <div className="relative -ml-1 h-20 w-40">
+              <Image
+                src={product.logo.src}
+                alt={product.logo.alt}
+                fill
+                className="object-contain object-left"
+                sizes="160px"
+              />
+            </div>
+            <p className="mt-6 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              {product.brand} by {product.manufacturer}: premium outdoor speaker
+              cooler for cold storage and built-in entertainment. Based in{" "}
+              {product.basedIn}, shipping from {product.shipsFrom}.
+            </p>
             <a
               href={`mailto:${product.supportEmail}`}
-              className="text-white underline-offset-4 hover:underline"
+              className="headline mt-8 inline-block text-lg text-foreground underline-offset-8 transition-colors hover:text-brand hover:underline"
             >
               {product.supportEmail}
             </a>
-          </p>
+          </div>
+
+          <nav aria-label="Site">
+            <p className="label-caps text-[11px] tracking-[0.28em] text-brand">
+              Explore
+            </p>
+            <ul className="mt-6 space-y-4">
+              {siteLinks.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className="headline text-lg text-foreground/80 transition-colors hover:text-foreground"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Policies">
+            <p className="label-caps text-[11px] tracking-[0.28em] text-brand">
+              Policies
+            </p>
+            <ul className="mt-6 space-y-4">
+              {legalLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="headline text-lg text-foreground/80 transition-colors hover:text-foreground"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
-        <div>
-          <Link
-            href="/policies"
-            className="text-sm font-semibold tracking-wide text-white transition-colors hover:text-white/80"
-          >
-            Policies
-          </Link>
-          <ul className="mt-3 space-y-2">
-            {legalLinks.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="text-sm text-white/55 transition-colors hover:text-white"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <p className="text-sm font-semibold tracking-wide">Checkout</p>
-          <p className="mt-3 text-sm leading-relaxed text-white/55">
-            Secure payments powered by Stripe. Cards accepted at checkout.
-          </p>
-          <p className="mt-4 text-xs text-white/40">
+        <div className="mt-20 flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} {product.brand}. Manufactured by{" "}
             {product.manufacturer}.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Secure payments powered by Stripe.
           </p>
         </div>
       </div>

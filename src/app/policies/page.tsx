@@ -18,7 +18,7 @@ export default function PoliciesPage() {
   return (
     <PageShell>
       <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-        <h1 className="font-display text-4xl tracking-tight">Policies</h1>
+        <h1 className="headline text-[clamp(2.25rem,6vw,3.5rem)]">Policies</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           Shipping, returns, privacy, and terms for the {product.name}
         </p>
@@ -40,7 +40,7 @@ export default function PoliciesPage() {
 
         <div className="mt-12 space-y-16">
           <section id="shipping" className="scroll-mt-28">
-            <h2 className="font-display text-3xl tracking-tight">Shipping</h2>
+            <h2 className="headline text-[clamp(1.75rem,4vw,2.5rem)]">Shipping</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               How we deliver the {product.name}
             </p>
@@ -49,7 +49,7 @@ export default function PoliciesPage() {
                 We&apos;re based in Australia and ship from Australia. Units leave
                 in protective packaging designed for hard-sided coolers.
               </p>
-              <h3 className="font-display text-2xl text-foreground">
+              <h3 className="headline text-xl text-foreground">
                 Shipping methods
               </h3>
               <ul className="list-disc space-y-2 pl-5">
@@ -62,7 +62,7 @@ export default function PoliciesPage() {
                   </li>
                 ))}
               </ul>
-              <h3 className="font-display text-2xl text-foreground">Notes</h3>
+              <h3 className="headline text-xl text-foreground">Notes</h3>
               <ul className="list-disc space-y-2 pl-5">
                 {product.shippingNotes.map((note) => (
                   <li key={note}>{note}</li>
@@ -82,7 +82,7 @@ export default function PoliciesPage() {
           </section>
 
           <section id="returns" className="scroll-mt-28">
-            <h2 className="font-display text-3xl tracking-tight">
+            <h2 className="headline text-[clamp(1.75rem,4vw,2.5rem)]">
               Returns & refunds
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -100,7 +100,7 @@ export default function PoliciesPage() {
                 </a>{" "}
                 with your order reference and photos.
               </p>
-              <h3 className="font-display text-2xl text-foreground">
+              <h3 className="headline text-xl text-foreground">
                 Eligible returns
               </h3>
               <p>
@@ -108,13 +108,13 @@ export default function PoliciesPage() {
                 within 14 days, subject to inspection. Return shipping costs may
                 apply unless the return is due to our error or a defect.
               </p>
-              <h3 className="font-display text-2xl text-foreground">Refunds</h3>
+              <h3 className="headline text-xl text-foreground">Refunds</h3>
               <p>
                 Approved refunds are issued to the original payment method via
                 Stripe, typically within 5–10 business days after we receive the
                 returned item.
               </p>
-              <h3 className="font-display text-2xl text-foreground">
+              <h3 className="headline text-xl text-foreground">
                 Wholesale / OEM
               </h3>
               <p>
@@ -125,7 +125,7 @@ export default function PoliciesPage() {
           </section>
 
           <section id="privacy" className="scroll-mt-28">
-            <h2 className="font-display text-3xl tracking-tight">
+            <h2 className="headline text-[clamp(1.75rem,4vw,2.5rem)]">
               Privacy Policy
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -137,7 +137,7 @@ export default function PoliciesPage() {
                 explains what information we collect when you browse this site or
                 purchase the {product.name}, and how we use it.
               </p>
-              <h3 className="font-display text-2xl text-foreground">
+              <h3 className="headline text-xl text-foreground">
                 Information we collect
               </h3>
               <p>
@@ -146,7 +146,7 @@ export default function PoliciesPage() {
                 details are processed by Stripe and are not stored on our
                 servers.
               </p>
-              <h3 className="font-display text-2xl text-foreground">
+              <h3 className="headline text-xl text-foreground">
                 How we use information
               </h3>
               <p>
@@ -154,13 +154,13 @@ export default function PoliciesPage() {
                 confirmations, and respond to support requests. We may also use
                 aggregated analytics to improve the site experience.
               </p>
-              <h3 className="font-display text-2xl text-foreground">Sharing</h3>
+              <h3 className="headline text-xl text-foreground">Sharing</h3>
               <p>
                 We share data with service providers required to operate checkout
                 and fulfillment (for example Stripe and shipping carriers). We do
                 not sell personal information.
               </p>
-              <h3 className="font-display text-2xl text-foreground">Contact</h3>
+              <h3 className="headline text-xl text-foreground">Contact</h3>
               <p>
                 Privacy questions:{" "}
                 <a
@@ -174,7 +174,7 @@ export default function PoliciesPage() {
           </section>
 
           <section id="terms" className="scroll-mt-28">
-            <h2 className="font-display text-3xl tracking-tight">
+            <h2 className="headline text-[clamp(1.75rem,4vw,2.5rem)]">
               Terms of Service
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -185,7 +185,7 @@ export default function PoliciesPage() {
                 By using this website and purchasing the {product.brand}{" "}
                 {product.name}, you agree to these terms.
               </p>
-              <h3 className="font-display text-2xl text-foreground">Orders</h3>
+              <h3 className="headline text-xl text-foreground">Orders</h3>
               <p>
                 Product availability and pricing are as shown at checkout. Orders
                 are limited to {product.checkout.minQuantity}–
@@ -193,13 +193,13 @@ export default function PoliciesPage() {
                 otherwise arranged. We reserve the right to cancel or refund
                 orders that cannot be fulfilled.
               </p>
-              <h3 className="font-display text-2xl text-foreground">Payments</h3>
+              <h3 className="headline text-xl text-foreground">Payments</h3>
               <p>
                 Payments are processed securely by Stripe. Prices are listed in
                 USD unless otherwise stated. Taxes and duties may apply depending
                 on destination.
               </p>
-              <h3 className="font-display text-2xl text-foreground">
+              <h3 className="headline text-xl text-foreground">
                 Intellectual property
               </h3>
               <p>
@@ -207,7 +207,7 @@ export default function PoliciesPage() {
                 {product.brand} or its licensors and may not be reused without
                 permission.
               </p>
-              <h3 className="font-display text-2xl text-foreground">Contact</h3>
+              <h3 className="headline text-xl text-foreground">Contact</h3>
               <p>
                 Questions about these terms:{" "}
                 <a

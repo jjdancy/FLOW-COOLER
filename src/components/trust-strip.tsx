@@ -3,18 +3,18 @@ import { FadeIn } from "@/components/fade-in";
 
 export function TrustStrip() {
   return (
-    <section className="border-y border-border bg-white">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-border sm:grid-cols-3 lg:grid-cols-5">
+    <section className="border-y border-border bg-background">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-border sm:grid-cols-3">
         {product.stats.map((stat, index) => (
           <FadeIn
             key={stat.label}
             delayMs={index * 50}
-            className="bg-white px-3 py-6 text-center sm:px-5 sm:py-7"
+            className="group bg-background px-4 py-9 text-center transition-colors hover:bg-card sm:px-6 sm:py-11"
           >
-            <p className="font-display text-xl tracking-tight text-foreground sm:text-2xl">
+            <p className="headline text-2xl text-foreground transition-colors group-hover:text-brand sm:text-3xl">
               {stat.value}
             </p>
-            <p className="mt-1.5 text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+            <p className="label-caps mt-2.5 text-[11px] tracking-[0.2em] text-muted-foreground">
               {stat.label}
             </p>
           </FadeIn>
