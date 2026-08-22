@@ -10,7 +10,7 @@ import { SwapLabel } from "@/components/swap-label";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/** Bucks' "Choose your weapon" product grid, mapped to the two purchasable finishes. */
+/** Product-card grid modelled on the reference site's variant picker. */
 export function Colorways() {
   const { quantity } = useQuantity();
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -20,9 +20,9 @@ export function Colorways() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <FadeIn>
           <h2 className="headline text-[clamp(2.5rem,7vw,5rem)] text-foreground">
-            Choose
+            White or blue.
             <br />
-            your weapon
+            That&apos;s it.
           </h2>
         </FadeIn>
 

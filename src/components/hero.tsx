@@ -1,22 +1,25 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
 import { product } from "@/data/product";
-import { BuyControls } from "@/components/buy-controls";
-import { ColorSelector } from "@/components/color-selector";
 import { useColor } from "@/components/color-provider";
+import { SwapLabel } from "@/components/swap-label";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export function Hero() {
-  const { variant } = useColor();
-  const heroImage = variant.image;
+  const { variant, variants, colorId, setColorId } = useColor();
+  const [pending, setPending] = useState(false);
 
   return (
     <section
       id="top"
-      className="relative isolate min-h-[100svh] overflow-hidden bg-background text-foreground"
+      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-background text-foreground"
     >
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_52%,rgba(59,130,246,0.16),transparent_34%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_62%,rgba(59,130,246,0.18),transparent_38%)]" />
         <div
           className="absolute inset-0 opacity-[0.14] mix-blend-soft-light"
           style={{
@@ -26,60 +29,83 @@ export function Hero() {
         />
       </div>
 
-      <div className="relative mx-auto grid min-h-[100svh] max-w-6xl items-end gap-10 px-4 pt-32 pb-28 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12 lg:px-8 lg:pt-40 lg:pb-20">
-        <div className="animate-rise order-2 lg:order-1">
-          <p className="label-caps mb-5 text-[11px] tracking-[0.28em] text-brand">
-            Model {product.model} · {product.capacity}
-          </p>
+      <div className="animate-rise relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-4 pt-28 pb-20 text-center sm:px-6 lg:px-8 lg:pt-28 lg:pb-14">
+        <p className="label-caps text-[11px] tracking-[0.32em] text-brand">
+          Product No. {product.model}
+        </p>
 
-          <h1 className="headline max-w-2xl text-[clamp(2.75rem,8vw,5.25rem)] text-balance">
-            {product.tagline}
-          </h1>
+        <h1 className="headline mt-6 max-w-[16ch] text-[clamp(2.75rem,9vw,7rem)] text-balance">
+          {product.tagline}
+        </h1>
 
-          <p className="mt-7 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
-            The {product.name}: {product.capacity}, waterproof &amp; insulated,
-            with dual built-in speakers for sports, BBQs, travel, and camping.
-          </p>
+        <div className="relative mt-6 h-[24vh] w-full max-w-2xl sm:h-[26vh]">
+          <Image
+            key={variant.image.src}
+            src={variant.image.src}
+            alt={variant.image.alt}
+            fill
+            priority
+            className="animate-fade-in object-contain drop-shadow-[0_36px_70px_rgba(59,130,246,0.38)]"
+            sizes="(max-width: 1024px) 92vw, 672px"
+          />
+        </div>
 
-          <div className="mt-8 flex flex-wrap items-baseline gap-3">
-            <span className="headline text-4xl">{product.priceDisplay}</span>
-            <span className="text-sm text-muted-foreground line-through">
-              {product.compareAtPriceDisplay}
-            </span>
-            <span className="label-caps text-xs tracking-[0.18em] text-brand">
-              each
-            </span>
-          </div>
-
-          <ColorSelector className="mt-7" />
-
-          <BuyControls />
-
-          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2">
-            {product.trustBadges.map((badge) => (
-              <li
-                key={badge}
-                className="label-caps text-[11px] tracking-[0.16em] text-muted-foreground"
+        <div
+          className="mt-7 flex items-center gap-5"
+          role="radiogroup"
+          aria-label="Colorway"
+        >
+          {variants.map((item, index) => {
+            const isActive = item.id === colorId;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={isActive}
+                aria-label={item.name}
+                onClick={() => setColorId(item.id)}
+                className={cn(
+                  "headline text-2xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4 focus-visible:ring-offset-background",
+                  isActive
+                    ? "text-foreground"
+                    : "text-muted-foreground/50 hover:text-muted-foreground"
+                )}
               >
-                {badge}
-              </li>
-            ))}
-          </ul>
+                {String(index + 1).padStart(2, "0")}
+              </button>
+            );
+          })}
+          <span className="label-caps text-xs tracking-[0.22em] text-muted-foreground">
+            {variant.name}
+          </span>
         </div>
 
-        <div className="animate-float order-1 lg:order-2">
-          <div className="relative mx-auto aspect-square w-full max-w-md lg:max-w-none">
-            <Image
-              key={heroImage.src}
-              src={heroImage.src}
-              alt={heroImage.alt}
-              fill
-              priority
-              className="animate-fade-in object-contain drop-shadow-[0_40px_80px_rgba(59,130,246,0.35)]"
-              sizes="(max-width: 1024px) 90vw, 480px"
-            />
-          </div>
-        </div>
+        <Link
+          href={`${product.ctas.buyNow.href}?quantity=${product.checkout.defaultQuantity}&color=${colorId}`}
+          onClick={() => setPending(true)}
+          className={cn(
+            buttonVariants({ size: "lg" }),
+            "label-caps mt-8 h-14 gap-3 rounded-lg px-9 text-base"
+          )}
+        >
+          <SwapLabel
+            idle={`${product.ctas.buyNow.label} · ${product.priceDisplay}`}
+            pending="Hold tight"
+            isPending={pending}
+          />
+        </Link>
+
+        <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-2">
+          {product.trustBadges.map((badge) => (
+            <li
+              key={badge}
+              className="label-caps text-[11px] tracking-[0.16em] text-muted-foreground"
+            >
+              {badge}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
