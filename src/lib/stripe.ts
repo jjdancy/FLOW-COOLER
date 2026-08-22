@@ -2,15 +2,19 @@ import { Stripe } from "stripe";
 
 let stripeClient: Stripe | null = null;
 
-export function getStripe(): Stripe {
-  const key = process.env.STRIPE_SECRET_KEY;
+function getSecretKey(): string {
+  const key = process.env.STRIPE_SECRET_KEY?.trim().replace(/^["']|["']$/g, "");
 
   if (!key) {
     throw new Error("Missing STRIPE_SECRET_KEY environment variable.");
   }
 
+  return key;
+}
+
+export function getStripe(): Stripe {
   if (!stripeClient) {
-    stripeClient = new Stripe(key, {
+    stripeClient = new Stripe(getSecretKey(), {
       apiVersion: "2026-06-24.dahlia",
       typescript: true,
     });
