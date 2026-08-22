@@ -2,16 +2,42 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { product } from "@/data/product";
 import { useColor } from "@/components/color-provider";
 import { SwapLabel } from "@/components/swap-label";
 import { buttonVariants } from "@/components/ui/button";
+import { gsap, useGSAP, withMotion } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 export function Hero() {
   const { variant, variants, colorId, setColorId } = useColor();
   const [pending, setPending] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const floatRef = useRef<HTMLDivElement>(null);
+  const shadowRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = withMotion(() => {
+        // Lift and ground-shadow run on one timeline so the shadow tightens
+        // as the cooler rises — translation alone reads as sliding, not float.
+        const tl = gsap.timeline({
+          repeat: -1,
+          yoyo: true,
+          defaults: { ease: "sine.inOut", duration: 3.1 },
+        });
+
+        tl.to(floatRef.current, { y: -18 }, 0).to(
+          shadowRef.current,
+          { scaleX: 0.78, opacity: 0.4 },
+          0
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope: stageRef }
+  );
 
   return (
     <section
@@ -38,16 +64,26 @@ export function Hero() {
           {product.tagline}
         </h1>
 
-        <div className="relative mt-6 h-[24vh] w-full max-w-2xl sm:h-[26vh]">
-          <Image
-            key={variant.image.src}
-            src={variant.image.src}
-            alt={variant.image.alt}
-            fill
-            priority
-            className="animate-fade-in object-contain drop-shadow-[0_36px_70px_rgba(59,130,246,0.38)]"
-            sizes="(max-width: 1024px) 92vw, 672px"
+        <div
+          ref={stageRef}
+          className="relative mt-6 h-[24vh] w-full max-w-2xl sm:h-[26vh]"
+        >
+          <div
+            ref={shadowRef}
+            aria-hidden
+            className="absolute inset-x-[26%] -bottom-[3%] h-[7%] rounded-[50%] bg-brand/45 blur-xl"
           />
+          <div ref={floatRef} className="absolute inset-0">
+            <Image
+              key={variant.image.src}
+              src={variant.image.src}
+              alt={variant.image.alt}
+              fill
+              priority
+              className="animate-fade-in object-contain drop-shadow-[0_36px_70px_rgba(59,130,246,0.38)]"
+              sizes="(max-width: 1024px) 92vw, 672px"
+            />
+          </div>
         </div>
 
         <div
