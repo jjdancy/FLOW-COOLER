@@ -4,7 +4,7 @@ import { FadeIn } from "@/components/fade-in";
 
 export function FinalCta() {
   return (
-    <section className="bg-background py-20 sm:py-24 lg:py-32">
+    <section className="bg-background py-14 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <FadeIn>
           <p className="label-caps text-[11px] tracking-[0.28em] text-brand">

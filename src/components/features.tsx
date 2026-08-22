@@ -3,7 +3,7 @@ import { FadeIn } from "@/components/fade-in";
 
 export function Features() {
   return (
-    <section className="bg-background py-16 sm:py-20 lg:py-24">
+    <section className="bg-background py-14 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <FadeIn>
           <h2 className="headline text-[clamp(2.5rem,7vw,5rem)] text-foreground">

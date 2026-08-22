@@ -11,11 +11,15 @@ export const product = {
   tagline: "Cold for days. Sound that travels.",
   description:
     "A premium outdoor speaker cooler built for multi-day ice retention, waterproof durability, and onboard entertainment, from camping trips to BBQs and garden gatherings.",
-  price: 29900, // cents (USD $299.00)
+  // Display copy for the statement block. Every claim here traces to a spec
+  // below: iceRetention, capacity, features, and the waterproof shell.
+  manifesto:
+    "Up to five days of ice. Thirty-five litres. Two speakers. One box you can leave out in the rain.",
+  price: 34900, // cents (USD $349.00)
   currency: "usd",
   currencySymbol: "$",
-  priceDisplay: "$299",
-  compareAtPriceDisplay: "$349",
+  priceDisplay: "$349",
+  compareAtPriceDisplay: "$450",
   moq: 1,
   oemOdm: true,
   basedIn: "Australia",
@@ -112,6 +116,7 @@ export const product = {
     { value: "35L", label: "Capacity" },
     { value: "Waterproof", label: "Shell" },
     { value: "Insulated", label: "Core" },
+    { value: "Dual speakers", label: "Built-in audio" },
     { value: "1–10", label: "Order qty" },
   ],
   benefits: [
@@ -310,14 +315,14 @@ export const product = {
     successPath: "/success",
     cancelPath: "/cancel",
   },
-  supportEmail: "support@flowcooler.example",
-  salesEmail: "sales@flowcooler.example",
+  supportEmail: "Flowspeakercooler@gmail.com",
+  salesEmail: "Flowspeakercooler@gmail.com",
   ctas: {
     buyNow: { label: "Buy Now", href: "/checkout" },
     viewSpecs: { label: "View Specs", href: "#specs" },
     wholesale: {
       label: "Wholesale Inquiry",
-      href: "mailto:sales@flowcooler.example?subject=Flow%20Cooler%20Wholesale%20Inquiry",
+      href: "mailto:Flowspeakercooler@gmail.com?subject=Flow%20Cooler%20Wholesale%20Inquiry",
     },
   },
 } as const;

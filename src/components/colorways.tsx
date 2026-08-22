@@ -39,7 +39,7 @@ export function Colorways() {
   );
 
   return (
-    <section id="colorways" className="bg-background py-16 sm:py-20 lg:py-24">
+    <section id="colorways" className="bg-background py-14 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SplitReveal
           as="h2"
