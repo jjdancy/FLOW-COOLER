@@ -108,6 +108,21 @@ export default function PoliciesPage() {
                 within 14 days, subject to inspection. Return shipping costs may
                 apply unless the return is due to our error or a defect.
               </p>
+              <h3 className="headline text-xl text-foreground">
+                Cancelling a pre-order
+              </h3>
+              <p>
+                You can cancel a pre-order any time before the balance is
+                charged and we refund your deposit in full — email{" "}
+                <a
+                  href={`mailto:${product.supportEmail}`}
+                  className="text-foreground underline-offset-4 hover:underline"
+                >
+                  {product.supportEmail}
+                </a>{" "}
+                with your order reference. Once the balance is charged and the
+                unit ships, the standard return terms above apply.
+              </p>
               <h3 className="headline text-xl text-foreground">Refunds</h3>
               <p>
                 Approved refunds are issued to the original payment method via
@@ -189,7 +204,7 @@ export default function PoliciesPage() {
               <p>
                 Product availability and pricing are as shown at checkout. Orders
                 are limited to {product.checkout.minQuantity}–
-                {product.checkout.maxQuantity} units per checkout unless
+                {product.checkout.maxQuantity} units per pre-order unless
                 otherwise arranged. We reserve the right to cancel or refund
                 orders that cannot be fulfilled.
               </p>
@@ -198,6 +213,21 @@ export default function PoliciesPage() {
                 Payments are processed securely by Stripe. Prices are listed in
                 USD unless otherwise stated. Taxes and duties may apply depending
                 on destination.
+              </p>
+              <h3 className="headline text-xl text-foreground">
+                Pre-sale deposits
+              </h3>
+              <p>
+                The {product.name} is sold ahead of its first production run. At
+                checkout you pay a {product.presale.depositDisplay} per-unit
+                deposit, which reserves your unit and is applied to the purchase
+                price — it is not an additional charge. Stripe securely stores
+                the card you use so the remaining balance, plus your selected
+                shipping, can be charged before your order ships in{" "}
+                {product.presale.shipWindow}. We email you at least 7 days
+                beforehand with the exact amount and ship date. Ship windows are
+                estimates and may move; if they do, we will tell you and you may
+                cancel for a full deposit refund.
               </p>
               <h3 className="headline text-xl text-foreground">
                 Intellectual property

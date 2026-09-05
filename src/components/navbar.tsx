@@ -65,10 +65,10 @@ export function Navbar() {
         </nav>
 
         <CtaLink
-          href={product.ctas.buyNow.href}
+          href={product.ctas.preSale.href}
           className="hidden h-10 px-5 text-sm sm:inline-flex"
         >
-          {product.ctas.buyNow.label}
+          {product.ctas.preSale.label}
         </CtaLink>
 
         <button
@@ -111,8 +111,8 @@ export function Navbar() {
               )
             )}
           </nav>
-          <CtaLink href={product.ctas.buyNow.href} className="mt-5 w-full">
-            {product.ctas.buyNow.label}
+          <CtaLink href={product.ctas.preSale.href} className="mt-5 w-full">
+            {product.ctas.preSale.label}
           </CtaLink>
         </div>
       ) : null}

@@ -10,6 +10,7 @@ import {
   type ShippingMethodId,
 } from "@/data/product";
 import { ColorSelector } from "@/components/color-selector";
+import { PresaleTerms } from "@/components/presale-note";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -25,6 +26,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { clamp, cn } from "@/lib/utils";
 import { checkoutSchema } from "@/lib/checkout-schema";
+import { formatShipping, getPresaleTotals } from "@/lib/presale";
 
 type FormState = {
   name: string;
@@ -63,6 +65,7 @@ export function CheckoutForm({
     product.checkout.shippingMethods[0].id
   );
   const [form, setForm] = useState<FormState>(initialForm);
+  const [acceptsPresaleTerms, setAcceptsPresaleTerms] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -73,24 +76,22 @@ export function CheckoutForm({
     ) ?? product.checkout.shippingMethods[0];
   const variant = getVariant(color);
 
-  const subtotal = product.price * quantity;
-  const shipping = shippingMethod.price;
-  const tax = Math.round(subtotal * product.checkout.taxRate);
-  const total = subtotal + shipping + tax;
+  const totals = getPresaleTotals(quantity, shippingMethod.price);
+  const tax = Math.round(totals.subtotal * product.checkout.taxRate);
+  const orderTotal = totals.orderTotal + tax;
+  const balanceDue = totals.balanceDue + tax;
 
   const summaryRows = useMemo(
     () => [
-      { label: "Subtotal", value: formatMoney(subtotal) },
+      { label: "Subtotal", value: formatMoney(totals.subtotal) },
       {
         label: "Shipping",
-        value:
-          shipping === 0 && shippingMethod.id === "freight"
-            ? "Quoted after order"
-            : formatMoney(shipping),
+        value: formatShipping(totals.shipping, shippingMethod.id),
       },
       { label: product.checkout.taxLabel, value: formatMoney(tax) },
+      { label: "Order total", value: formatMoney(orderTotal) },
     ],
-    [shipping, shippingMethod.id, subtotal, tax]
+    [orderTotal, shippingMethod.id, tax, totals.shipping, totals.subtotal]
   );
 
   function updateField<K extends keyof FormState>(key: K, value: FormState[K]) {
@@ -105,6 +106,7 @@ export function CheckoutForm({
     startTransition(async () => {
       try {
         const payload = {
+          acceptsPresaleTerms,
           quantity,
           color,
           shippingMethodId,
@@ -374,8 +376,8 @@ export function CheckoutForm({
               </div>
               <FieldDescription>
                 Choose {product.checkout.minQuantity}–
-                {product.checkout.maxQuantity} units. You can also adjust this in
-                Stripe Checkout.
+                {product.checkout.maxQuantity} units. Your deposit and balance
+                are both calculated from this quantity, so set it here.
               </FieldDescription>
             </Field>
 
@@ -418,6 +420,36 @@ export function CheckoutForm({
           </FieldGroup>
         </FieldSet>
 
+        <PresaleTerms />
+
+        <Field data-invalid={!!fieldErrors.acceptsPresaleTerms || undefined}>
+          <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted-foreground">
+            <input
+              type="checkbox"
+              name="acceptsPresaleTerms"
+              checked={acceptsPresaleTerms}
+              onChange={(e) => setAcceptsPresaleTerms(e.target.checked)}
+              aria-invalid={!!fieldErrors.acceptsPresaleTerms}
+              className="mt-0.5 size-4 shrink-0 accent-brand"
+            />
+            <span>
+              I understand I&apos;m paying a{" "}
+              <span className="font-medium text-foreground">
+                {formatMoney(totals.depositDueToday)} deposit
+              </span>{" "}
+              today, and that the remaining{" "}
+              <span className="font-medium text-foreground">
+                {formatMoney(balanceDue)}
+              </span>{" "}
+              will be charged to the same card before my order ships in{" "}
+              {product.presale.shipWindow}.
+            </span>
+          </label>
+          {fieldErrors.acceptsPresaleTerms ? (
+            <FieldError>{fieldErrors.acceptsPresaleTerms}</FieldError>
+          ) : null}
+        </Field>
+
         {formError ? (
           <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
             {formError}
@@ -429,12 +461,14 @@ export function CheckoutForm({
           disabled={isPending}
           className="label-caps h-13 w-full rounded-lg text-base"
         >
-          {isPending ? "Redirecting to Stripe…" : "Continue to secure payment"}
+          {isPending
+            ? "Redirecting to Stripe…"
+            : `Pay ${formatMoney(totals.depositDueToday)} deposit`}
         </Button>
 
         <p className="text-center text-xs text-muted-foreground">
-          You’ll complete card payment on Stripe Checkout. We never store card
-          details on this site.
+          You’ll pay the deposit on Stripe Checkout, which securely stores your
+          card for the balance. We never store card details on this site.
         </p>
       </form>
 
@@ -460,7 +494,8 @@ export function CheckoutForm({
               SKU {product.sku} · {variant.name} · Qty {quantity}
             </p>
             <p className="mt-2 text-sm font-medium">
-              {formatMoney(product.price)} each
+              {formatMoney(product.price)} each ·{" "}
+              {formatMoney(totals.depositPerUnit)} deposit
             </p>
           </div>
         </div>
@@ -479,8 +514,20 @@ export function CheckoutForm({
         <Separator className="my-5" />
 
         <div className="flex items-baseline justify-between gap-4">
-          <p className="text-base font-semibold">Total</p>
-          <p className="headline text-2xl">{formatMoney(total)}</p>
+          <p className="text-base font-semibold">Deposit due today</p>
+          <p className="headline text-2xl text-brand">
+            {formatMoney(totals.depositDueToday)}
+          </p>
+        </div>
+
+        <div className="mt-3 flex items-baseline justify-between gap-4 text-sm">
+          <p className="text-muted-foreground">
+            Balance before shipping
+            {shippingMethod.id === "freight" ? " (plus freight)" : ""}
+          </p>
+          <p className="font-medium text-foreground">
+            {formatMoney(balanceDue)}
+          </p>
         </div>
 
         <ul className="mt-5 space-y-2 text-xs leading-relaxed text-muted-foreground">

@@ -3,11 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { product } from "@/data/product";
+import { formatMoney, product } from "@/data/product";
 import { useColor } from "@/components/color-provider";
+import { PresaleBadge, PresaleLine } from "@/components/presale-note";
 import { SwapLabel } from "@/components/swap-label";
 import { buttonVariants } from "@/components/ui/button";
 import { gsap, useGSAP, withMotion } from "@/lib/gsap";
+import { getDepositPerUnit } from "@/lib/presale";
 import { cn } from "@/lib/utils";
 
 export function Hero() {
@@ -59,6 +61,8 @@ export function Hero() {
         <p className="label-caps text-[11px] tracking-[0.32em] text-brand">
           Product No. {product.model}
         </p>
+
+        <PresaleBadge className="mt-5" />
 
         <h1 className="headline mt-6 max-w-[16ch] text-[clamp(2.75rem,9vw,7rem)] text-balance">
           {product.tagline}
@@ -118,7 +122,7 @@ export function Hero() {
         </div>
 
         <Link
-          href={`${product.ctas.buyNow.href}?quantity=${product.checkout.defaultQuantity}&color=${colorId}`}
+          href={`${product.ctas.preSale.href}?quantity=${product.checkout.defaultQuantity}&color=${colorId}`}
           onClick={() => setPending(true)}
           className={cn(
             buttonVariants({ size: "lg" }),
@@ -126,11 +130,15 @@ export function Hero() {
           )}
         >
           <SwapLabel
-            idle={`${product.ctas.buyNow.label} · ${product.priceDisplay}`}
+            idle={`${product.ctas.preSale.label} · ${formatMoney(
+              getDepositPerUnit()
+            )} deposit`}
             pending="Hold tight"
             isPending={pending}
           />
         </Link>
+
+        <PresaleLine className="mt-4" />
 
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-2">
           {product.trustBadges.map((badge) => (

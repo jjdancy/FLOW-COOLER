@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getVariant, product, formatMoney } from "@/data/product";
 import { checkoutSchema } from "@/lib/checkout-schema";
+import { getPresaleTotals, isQuotedShipping } from "@/lib/presale";
 import { getSiteUrl, getStripe } from "@/lib/stripe";
 
 export async function POST(request: Request) {
@@ -11,7 +12,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       return NextResponse.json(
         {
-          error: "Invalid checkout details",
+          error: "Invalid pre-order details",
           issues: parsed.error.flatten(),
         },
         { status: 400 }
@@ -44,78 +45,59 @@ export async function POST(request: Request) {
 
     const stripe = getStripe();
     const siteUrl = getSiteUrl();
-    const subtotal = product.price * quantity;
-    const shippingAmount = shippingMethod.price;
-    const total = subtotal + shippingAmount;
+    const totals = getPresaleTotals(quantity, shippingMethod.price);
 
-    const lineItems: {
-      price_data: {
-        currency: string;
-        product_data: {
-          name: string;
-          description: string;
-          images?: string[];
-          metadata: Record<string, string>;
-        };
-        unit_amount: number;
-      };
-      quantity: number;
-      adjustable_quantity?: {
-        enabled: boolean;
-        minimum: number;
-        maximum: number;
-      };
-    }[] = [
-      {
-        price_data: {
-          currency: product.currency,
-          product_data: {
-            name: `${product.brand} ${product.name} (${variant.name})`,
-            description: `${product.capacity} · ${product.iceRetention} ice retention · by ${product.manufacturer}`,
-            // Stripe requires publicly reachable HTTPS URLs, so skip in local dev.
-            images: siteUrl.startsWith("https://")
-              ? [`${siteUrl}${variant.image.src}`]
-              : undefined,
-            metadata: {
-              sku: product.sku,
-              model: product.model,
-              manufacturer: product.manufacturer,
-              color: variant.id,
-            },
-          },
-          unit_amount: product.price,
-        },
-        quantity,
-        adjustable_quantity: {
-          enabled: true,
-          minimum: product.checkout.minQuantity,
-          maximum: product.checkout.maxQuantity,
-        },
-      },
-    ];
-
-    if (shippingAmount > 0) {
-      lineItems.push({
-        price_data: {
-          currency: product.currency,
-          product_data: {
-            name: shippingMethod.name,
-            description: shippingMethod.description,
-            metadata: {
-              type: "shipping",
-            },
-          },
-          unit_amount: shippingAmount,
-        },
-        quantity: 1,
-      });
+    if (totals.depositDueToday <= 0) {
+      return NextResponse.json(
+        { error: "Pre-sale deposit is not configured" },
+        { status: 500 }
+      );
     }
 
+    const balanceDisplay = formatMoney(totals.balanceDue);
+    // Freight is quoted after the order, so its balance covers the unit only.
+    const balanceBreakdown = isQuotedShipping(shippingMethod.id)
+      ? "unit balance; freight quoted separately"
+      : `unit balance plus ${formatMoney(totals.shipping)} shipping`;
+
+    // Only the deposit is billed today. Shipping is charged with the balance,
+    // so it is deliberately not a line item here.
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       customer_email: customer.email,
       client_reference_id: product.sku,
-      line_items: lineItems,
+      line_items: [
+        {
+          price_data: {
+            currency: product.currency,
+            product_data: {
+              name: `${product.brand} ${product.name} (${variant.name}) — pre-order deposit`,
+              description: `${formatMoney(
+                totals.depositPerUnit
+              )} of the ${formatMoney(
+                totals.unitPrice
+              )} unit price, due today. Balance charged before shipping in ${
+                product.presale.shipWindow
+              }.`,
+              // Stripe requires publicly reachable HTTPS URLs, so skip in local dev.
+              images: siteUrl.startsWith("https://")
+                ? [`${siteUrl}${variant.image.src}`]
+                : undefined,
+              metadata: {
+                sku: product.sku,
+                model: product.model,
+                manufacturer: product.manufacturer,
+                color: variant.id,
+                type: "presale_deposit",
+              },
+            },
+            unit_amount: totals.depositPerUnit,
+          },
+          // Quantity is fixed here: changing it on Stripe would desync the
+          // balance we quoted and stored, so adjustable_quantity stays off.
+          quantity: totals.quantity,
+        },
+      ],
       success_url: `${siteUrl}${product.checkout.successPath}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}${product.checkout.cancelPath}`,
       phone_number_collection: { enabled: true },
@@ -132,12 +114,29 @@ export async function POST(request: Request) {
           "FR",
         ],
       },
+      // A Customer plus a saved payment method is what makes the later
+      // off-session balance charge possible.
+      customer_creation: "always",
+      payment_intent_data: {
+        setup_future_usage: "off_session",
+        description: `${product.brand} ${product.name} pre-order deposit (${totals.quantity} × ${variant.name})`,
+      },
+      custom_text: {
+        submit: {
+          message: `You're paying a ${formatMoney(
+            totals.depositPerUnit
+          )} deposit per unit today. The remaining ${balanceDisplay} (${balanceBreakdown}) is charged to this card before your order ships in ${
+            product.presale.shipWindow
+          }. Cancel any time before then for a full refund.`,
+        },
+      },
       metadata: {
+        order_type: "presale",
         sku: product.sku,
         product_name: `${product.brand} ${product.name}`,
         color: variant.id,
         color_name: variant.name,
-        initial_quantity: String(quantity),
+        initial_quantity: String(totals.quantity),
         shipping_method: shippingMethod.id,
         customer_name: customer.name,
         customer_phone: customer.phone,
@@ -147,10 +146,16 @@ export async function POST(request: Request) {
         shipping_state: shipping.state,
         shipping_postal_code: shipping.postalCode,
         shipping_country: shipping.country,
-        order_subtotal: String(subtotal),
-        order_shipping: String(shippingAmount),
-        order_total: String(total),
-        order_total_display: formatMoney(total),
+        order_subtotal: String(totals.subtotal),
+        order_shipping: String(totals.shipping),
+        order_total: String(totals.orderTotal),
+        order_total_display: formatMoney(totals.orderTotal),
+        deposit_per_unit: String(totals.depositPerUnit),
+        deposit_due_today: String(totals.depositDueToday),
+        balance_due: String(totals.balanceDue),
+        balance_due_display: balanceDisplay,
+        presale_ship_window: product.presale.shipWindow,
+        presale_terms_accepted: "true",
       },
     });
 
@@ -166,13 +171,13 @@ export async function POST(request: Request) {
       url: session.url,
     });
   } catch (error) {
-    console.error("Checkout session error:", error);
+    console.error("Pre-order deposit session error:", error);
     return NextResponse.json(
       {
         error:
           error instanceof Error
             ? error.message
-            : "Unable to create checkout session",
+            : "Unable to start the pre-order",
       },
       { status: 500 }
     );

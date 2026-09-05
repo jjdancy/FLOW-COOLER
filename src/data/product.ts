@@ -117,7 +117,7 @@ export const product = {
     { value: "Waterproof", label: "Shell" },
     { value: "Insulated", label: "Core" },
     { value: "Dual speakers", label: "Built-in audio" },
-    { value: "1–10", label: "Order qty" },
+    { value: "$49", label: "Deposit per unit" },
   ],
   benefits: [
     {
@@ -197,6 +197,7 @@ export const product = {
     { label: "Application", value: "Outdoor travel, hiking, camping" },
     { label: "Certificate", value: "ISO9001" },
     { label: "Order quantity", value: "1–10 units" },
+    { label: "Availability", value: "Pre-sale · ships from November 2026" },
     { label: "OEM / ODM", value: "Customized service accepted" },
   ],
   useCases: [
@@ -242,6 +243,26 @@ export const product = {
   applications: ["Outdoor travel", "Hiking", "Camping"],
   faqs: [
     {
+      question: "What does the pre-sale deposit cover?",
+      answer:
+        "The $49 per-unit deposit reserves a cooler from the first production run and is applied to the purchase price. The remaining $300 per unit plus your chosen shipping is charged to the same card before your order ships.",
+    },
+    {
+      question: "When is the balance charged?",
+      answer:
+        "Before your unit ships. We email you at least 7 days beforehand with the exact amount and the ship date, so nothing is charged as a surprise.",
+    },
+    {
+      question: "When do pre-orders ship?",
+      answer:
+        "First units ship from Australia in November 2026. Pre-orders ship in the order they were placed.",
+    },
+    {
+      question: "Can I cancel my pre-order?",
+      answer:
+        "Yes. Cancel any time before the balance is charged and we refund your deposit in full. Email us and we'll take care of it.",
+    },
+    {
       question: "How long does ice last in the Flow Cooler?",
       answer:
         "Ice detention time is up to 5.0 days. Results vary with ambient temperature, lid openings, and starting ice volume.",
@@ -264,7 +285,7 @@ export const product = {
     {
       question: "What is the minimum order quantity?",
       answer:
-        "You can order from 1 unit up to 10 units per checkout. Need more for wholesale? Contact sales.",
+        "You can pre-order from 1 unit up to 10 units per order. Need more for wholesale? Contact sales.",
     },
     {
       question: "Do you support OEM or ODM customization?",
@@ -278,11 +299,32 @@ export const product = {
     },
   ],
   shippingNotes: [
+    "Pre-orders ship from Australia in November 2026, in the order they were placed.",
+    "Shipping is charged with the balance, not with your deposit.",
     "Ships from Australia in protective packaging suitable for hard-sided coolers.",
     "Standard and expedited shipping options available at checkout.",
     "Wholesale / multi-unit orders may qualify for freight arrangements. Contact support.",
     "Delivery estimates are calculated after address confirmation.",
   ],
+  // Pre-sale (reservation) settings. The product is sold ahead of the first
+  // production run: customers pay a per-unit deposit today to hold a unit, and
+  // the remaining balance plus shipping is charged before the unit ships.
+  presale: {
+    enabled: true,
+    badge: "Pre-sale",
+    // Charged at checkout, per unit. Must stay below `price`.
+    depositPerUnit: 4900, // cents (USD $49.00)
+    depositDisplay: "$49",
+    shipWindow: "November 2026",
+    shipWindowNote: "First units ship from Australia in November 2026",
+    allocationNote: "Limited first-run allocation",
+    terms: [
+      "Your deposit reserves a unit from the first production run and is applied to the purchase price.",
+      "The remaining balance plus your chosen shipping is charged to the same card before your unit ships.",
+      "We email you at least 7 days before charging the balance, with the exact amount and ship date.",
+      "Cancel any time before the balance is charged for a full deposit refund.",
+    ],
+  },
   checkout: {
     minQuantity: 1,
     maxQuantity: 10,
@@ -318,7 +360,7 @@ export const product = {
   supportEmail: "Flowspeakercooler@gmail.com",
   salesEmail: "Flowspeakercooler@gmail.com",
   ctas: {
-    buyNow: { label: "Buy Now", href: "/checkout" },
+    preSale: { label: "Pre-Order", href: "/checkout" },
     viewSpecs: { label: "View Specs", href: "#specs" },
     wholesale: {
       label: "Wholesale Inquiry",

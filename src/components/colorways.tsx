@@ -3,12 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { product } from "@/data/product";
+import { formatMoney, product } from "@/data/product";
 import { SplitReveal } from "@/components/split-reveal";
 import { useQuantity } from "@/components/quantity-provider";
 import { SwapLabel } from "@/components/swap-label";
 import { buttonVariants } from "@/components/ui/button";
 import { gsap, useGSAP, withMotion } from "@/lib/gsap";
+import { getDepositPerUnit } from "@/lib/presale";
 import { cn } from "@/lib/utils";
 
 /** Product-card grid modelled on the reference site's variant picker. */
@@ -74,7 +75,7 @@ export function Colorways() {
 
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 <Link
-                  href={`${product.ctas.buyNow.href}?quantity=${quantity}&color=${variant.id}`}
+                  href={`${product.ctas.preSale.href}?quantity=${quantity}&color=${variant.id}`}
                   onClick={() => setPendingId(variant.id)}
                   className={cn(
                     buttonVariants({ size: "lg" }),
@@ -82,13 +83,16 @@ export function Colorways() {
                   )}
                 >
                   <SwapLabel
-                    idle={`Buy ${variant.name}`}
+                    idle={`Pre-Order ${variant.name}`}
                     pending="Hold tight"
                     isPending={pendingId === variant.id}
                   />
                 </Link>
                 <span className="headline text-2xl text-foreground">
                   {product.priceDisplay}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {formatMoney(getDepositPerUnit())} deposit today
                 </span>
               </div>
             </article>

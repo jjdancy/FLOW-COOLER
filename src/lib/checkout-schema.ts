@@ -11,6 +11,13 @@ const colorIds = product.variants.map((variant) => variant.id) as [
 ];
 
 export const checkoutSchema = z.object({
+  /**
+   * Pre-sale orders take a deposit now and charge the balance to the same card
+   * later, so explicit consent to that is part of a valid order.
+   */
+  acceptsPresaleTerms: z.literal(true, {
+    error: "Accept the pre-sale terms to continue",
+  }),
   quantity: z
     .number()
     .int()

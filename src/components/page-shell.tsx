@@ -33,10 +33,10 @@ export function PageShell({
             </Link>
             {showBuy ? (
               <CtaLink
-                href={product.ctas.buyNow.href}
+                href={product.ctas.preSale.href}
                 className="h-10 px-5 text-sm"
               >
-                {product.ctas.buyNow.label}
+                {product.ctas.preSale.label}
               </CtaLink>
             ) : (
               <Link

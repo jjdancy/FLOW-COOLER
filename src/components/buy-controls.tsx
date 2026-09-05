@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { product } from "@/data/product";
+import { formatMoney, product } from "@/data/product";
 import { useColor } from "@/components/color-provider";
 import { useQuantity } from "@/components/quantity-provider";
 import { SwapLabel } from "@/components/swap-label";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { getPresaleTotals } from "@/lib/presale";
 import { cn } from "@/lib/utils";
 
 type BuyControlsProps = {
@@ -14,12 +15,17 @@ type BuyControlsProps = {
 };
 
 export function BuyControls({ variant = "hero" }: BuyControlsProps) {
-  const { quantity, increment, decrement, setQuantity, subtotalDisplay } =
-    useQuantity();
+  const { quantity, increment, decrement, setQuantity } = useQuantity();
   const { colorId } = useColor();
   const [pending, setPending] = useState(false);
 
-  const checkoutHref = `${product.ctas.buyNow.href}?quantity=${quantity}&color=${colorId}`;
+  // Shipping is chosen at checkout and billed with the balance, so the
+  // landing page quotes the deposit against $0 shipping.
+  const totals = getPresaleTotals(quantity, 0);
+  const depositDisplay = formatMoney(totals.depositDueToday);
+  const balanceDisplay = formatMoney(totals.balanceDue);
+
+  const checkoutHref = `${product.ctas.preSale.href}?quantity=${quantity}&color=${colorId}`;
 
   if (variant === "sticky") {
     return (
@@ -48,9 +54,9 @@ export function BuyControls({ variant = "hero" }: BuyControlsProps) {
           </Button>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="headline truncate text-lg">{subtotalDisplay}</p>
-          <p className="text-xs text-muted-foreground">
-            {quantity} × {product.priceDisplay}
+          <p className="headline truncate text-lg">{depositDisplay}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            due today · {balanceDisplay} later
           </p>
         </div>
         <Link
@@ -62,7 +68,7 @@ export function BuyControls({ variant = "hero" }: BuyControlsProps) {
           )}
         >
           <SwapLabel
-            idle={product.ctas.buyNow.label}
+            idle={product.ctas.preSale.label}
             pending="Hold tight"
             isPending={pending}
           />
@@ -110,7 +116,12 @@ export function BuyControls({ variant = "hero" }: BuyControlsProps) {
             +
           </Button>
         </div>
-        <p className="headline text-3xl">{subtotalDisplay}</p>
+        <div>
+          <p className="headline text-3xl">{depositDisplay}</p>
+          <p className="text-xs text-muted-foreground">
+            deposit due today · {balanceDisplay} before shipping
+          </p>
+        </div>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -123,7 +134,7 @@ export function BuyControls({ variant = "hero" }: BuyControlsProps) {
           )}
         >
           <SwapLabel
-            idle={product.ctas.buyNow.label}
+            idle={product.ctas.preSale.label}
             pending="Hold tight"
             isPending={pending}
           />
@@ -139,8 +150,9 @@ export function BuyControls({ variant = "hero" }: BuyControlsProps) {
         </Link>
       </div>
       <p className="text-xs text-muted-foreground">
-        Order {product.checkout.minQuantity}–{product.checkout.maxQuantity}{" "}
-        units. You can adjust quantity again in Stripe Checkout.
+        Pre-order {product.checkout.minQuantity}–{product.checkout.maxQuantity}{" "}
+        units. {product.presale.allocationNote}, shipping{" "}
+        {product.presale.shipWindow}.
       </p>
     </div>
   );
