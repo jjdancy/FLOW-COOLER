@@ -20,6 +20,12 @@ export const product = {
   currencySymbol: "$",
   priceDisplay: "$349",
   compareAtPriceDisplay: "$450",
+  // Pre-sale is live: the homepage tags the price with this label and every
+  // buy CTA reads as a pre-order. Checkout itself is unchanged.
+  presale: {
+    active: true,
+    label: "Pre-sale",
+  },
   moq: 1,
   oemOdm: true,
   basedIn: "Australia",
@@ -318,7 +324,7 @@ export const product = {
   supportEmail: "Flowspeakercooler@gmail.com",
   salesEmail: "Flowspeakercooler@gmail.com",
   ctas: {
-    buyNow: { label: "Buy Now", href: "/checkout" },
+    buyNow: { label: "Pre-order", href: "/checkout" },
     viewSpecs: { label: "View Specs", href: "#specs" },
     wholesale: {
       label: "Wholesale Inquiry",
