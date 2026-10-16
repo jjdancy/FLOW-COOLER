@@ -1,0 +1,326 @@
+.why {
+  --gutter: clamp(16px, 4vw, 48px);
+  position: relative;
+  padding-block: clamp(80px, 10vw, 140px);
+}
+
+.wrap {
+  max-width: calc(1240px + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  align-items: end;
+  gap: 32px;
+  margin-bottom: clamp(36px, 5vw, 64px);
+}
+
+.title {
+  margin: 16px 0 0;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(42px, 6.2vw, 92px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+}
+
+.dim {
+  color: rgba(231, 238, 246, 0.34);
+}
+
+.lede {
+  margin: 0;
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.45;
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(310px, auto) minmax(310px, auto);
+  gap: clamp(12px, 1.4vw, 18px);
+}
+
+.tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow: hidden;
+  padding: clamp(22px, 2.4vw, 32px);
+  border-radius: 26px;
+  border: 1px solid rgba(231, 238, 246, 0.08);
+  background: linear-gradient(180deg, #11151e 0%, #0b0f16 100%);
+  transition: border-color 0.5s;
+}
+
+/* Cursor spotlight; the pointer handler feeds --mx / --my. */
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -20%), rgba(125, 211, 252, 0.1), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.tile:hover {
+  border-color: rgba(125, 211, 252, 0.28);
+}
+
+.tile:hover::before {
+  opacity: 1;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--ice);
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+}
+
+.kicker {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 11.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.num {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(80px, 8.6vw, 150px);
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.statWord {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(36px, 3.6vw, 56px);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.unit {
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.gradIce {
+  background: linear-gradient(180deg, #ffffff 0%, #bfe9fd 55%, #7dd3fc 100%);
+  background-clip: text;
+  color: transparent;
+}
+
+.copy {
+  margin-top: auto;
+  max-width: 380px;
+}
+
+.copy h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.copy p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.cooler {
+  max-width: none;
+  height: auto;
+  filter: drop-shadow(0 26px 34px rgba(0, 0, 0, 0.55));
+}
+
+.ice {
+  grid-row: span 2;
+  background:
+    radial-gradient(120% 55% at 50% -8%, rgba(125, 211, 252, 0.3), transparent 62%),
+    linear-gradient(180deg, #101826 0%, #0b0f16 100%);
+}
+
+.ice .copy {
+  margin-top: 0;
+}
+
+.ice .cooler {
+  width: 118%;
+  margin: auto -9% -18%;
+}
+
+.flakes {
+  z-index: -1;
+}
+
+.sound {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 28px;
+  background:
+    radial-gradient(80% 90% at 100% 100%, rgba(99, 102, 241, 0.22), transparent 62%),
+    linear-gradient(180deg, #11151e 0%, #0b0f16 100%);
+}
+
+.body {
+  display: flex;
+  flex: 1 1 52%;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.eq {
+  position: relative;
+  display: flex;
+  flex: 1 1 48%;
+  align-items: flex-end;
+  gap: 5px;
+  min-height: 190px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #070a10;
+  border: 1px solid rgba(231, 238, 246, 0.08);
+  box-shadow: inset 0 0 50px rgba(59, 130, 246, 0.14);
+}
+
+/* Dark rules over the bars cut them into LED segments that don't stretch. */
+.eq::after {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  background: repeating-linear-gradient(0deg, #070a10 0 3px, transparent 3px 10px);
+  pointer-events: none;
+}
+
+.bar {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(0deg, #3b82f6 0%, #7dd3fc 65%, #e0f2fe 100%);
+  transform-origin: bottom;
+  transform: scaleY(var(--hi, 0.6));
+  animation: eq var(--d, 1s) ease-in-out var(--dl, 0s) infinite alternate;
+}
+
+@keyframes eq {
+  from {
+    transform: scaleY(var(--lo, 0.15));
+  }
+  to {
+    transform: scaleY(var(--hi, 0.9));
+  }
+}
+
+.shell {
+  background: linear-gradient(180deg, #0f1622 0%, #0b0f16 100%);
+}
+
+.rain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, #000 10%, transparent 90%);
+}
+
+.drop {
+  position: absolute;
+  top: -40px;
+  width: 1.5px;
+  height: 26px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, transparent, rgba(186, 230, 253, 0.6));
+  transform: rotate(14deg);
+  animation: rain linear infinite;
+}
+
+@keyframes rain {
+  from {
+    transform: translate(0, 0) rotate(14deg);
+  }
+  to {
+    transform: translate(-90px, 440px) rotate(14deg);
+  }
+}
+
+.pack .cooler {
+  position: absolute;
+  z-index: -1;
+  top: 16px;
+  right: -14%;
+  width: 60%;
+}
+
+@media (max-width: 899px) {
+  .head,
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bento {
+    grid-template-rows: none;
+  }
+
+  .tile {
+    min-height: 300px;
+  }
+
+  .ice {
+    grid-row: auto;
+  }
+
+  .ice .cooler {
+    width: min(104%, 520px);
+    margin: auto auto -14%;
+  }
+
+  .sound {
+    grid-column: auto;
+    flex-direction: column;
+  }
+
+  .eq {
+    min-height: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .drop {
+    animation: none;
+  }
+}

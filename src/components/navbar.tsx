@@ -1,119 +1,107 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { product } from "@/data/product";
-import { CtaLink } from "@/components/cta-link";
+import { BrandMark } from "@/components/brand-mark";
+import { useColor } from "@/components/color-provider";
 import { cn } from "@/lib/utils";
+import styles from "./navbar.module.css";
 
-const links = [
+const primaryLinks = [
   { href: "#benefits", label: "Benefits" },
   { href: "#colorways", label: "Colorways" },
   { href: "#use-cases", label: "Outdoors" },
+];
+
+const secondaryLinks = [
   { href: "#specs", label: "Specs" },
   { href: "#faq", label: "FAQ" },
 ];
 
+/**
+ * Homepage nav. Elements tagged `data-intro-nav` and the `data-nav-mark` logo
+ * are picked up by the hero intro, which flies the loader mark into place.
+ */
 export function Navbar() {
+  const { colorId } = useColor();
   const [open, setOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setSolid(window.scrollY > 30);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const preorderHref = `${product.ctas.preSale.href}?quantity=${product.checkout.defaultQuantity}&color=${colorId}`;
+  const close = () => setOpen(false);
 
   return (
-    <header className="absolute inset-x-0 top-0 z-40">
-      <div
-        className={cn(
-          "mx-auto flex h-28 max-w-6xl items-center justify-between px-4 sm:h-32 sm:px-6 lg:h-36 lg:px-8",
-          open && "relative z-10 bg-background md:bg-transparent"
-        )}
-      >
-        <Link
-          href="/"
-          className="relative block h-20 w-40 shrink-0 sm:h-24 sm:w-48 lg:h-28 lg:w-56"
-          onClick={() => setOpen(false)}
-        >
-          <Image
-            src={product.logo.src}
-            alt={product.logo.alt}
-            fill
-            className="object-contain object-left"
-            sizes="224px"
-            priority
-          />
-        </Link>
-
-        <nav className="hidden items-center gap-9 md:flex">
-          {links.map((link) =>
-            link.href.startsWith("#") ? (
-              <a
-                key={link.href}
-                href={link.href}
-                className="label-caps text-xs tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </a>
-            ) : (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="label-caps text-xs tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            )
-          )}
+    <header className={cn(styles.nav, (solid || open) && styles.solid)}>
+      <div className={styles.inner}>
+        <nav aria-label="Primary" className={cn(styles.links, styles.left)}>
+          {primaryLinks.map((link) => (
+            <a key={link.href} href={link.href} data-intro-nav>
+              {link.label}
+            </a>
+          ))}
         </nav>
-
-        <CtaLink
-          href={product.ctas.preSale.href}
-          className="hidden h-10 px-5 text-sm sm:inline-flex"
-        >
-          {product.ctas.preSale.label}
-        </CtaLink>
 
         <button
           type="button"
-          onClick={() => setOpen((value) => !value)}
+          className={styles.menuBtn}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
-          className="flex size-11 shrink-0 items-center justify-center rounded-lg text-foreground transition hover:bg-card md:hidden"
+          aria-controls="mobile-nav"
+          onClick={() => setOpen((value) => !value)}
+          data-intro-nav
         >
-          {open ? (
-            <X className="size-6" aria-hidden />
-          ) : (
-            <Menu className="size-6" aria-hidden />
-          )}
+          {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
         </button>
+
+        <a href="#top" className={styles.logo} aria-label={`${product.brand}, back to top`} onClick={close}>
+          <BrandMark className={styles.mark} data-nav-mark />
+          <span className={cn("wordmark", styles.word)} aria-hidden data-intro-nav>
+            {product.brand}
+          </span>
+        </a>
+
+        <div className={styles.right}>
+          <nav aria-label="Secondary" className={styles.links}>
+            {secondaryLinks.map((link) => (
+              <a key={link.href} href={link.href} data-intro-nav>
+                {link.label}
+              </a>
+            ))}
+          </nav>
+          <Link href={preorderHref} className={styles.pill} data-intro-nav>
+            {product.ctas.preSale.label}
+          </Link>
+        </div>
       </div>
 
       {open ? (
-        <div className="border-t border-border bg-background px-4 pb-6 md:hidden">
-          <nav className="flex flex-col divide-y divide-border">
-            {links.map((link) =>
-              link.href.startsWith("#") ? (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="headline py-4 text-xl text-foreground/85 transition-colors hover:text-foreground"
-                >
-                  {link.label}
-                </a>
-              ) : (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="headline py-4 text-xl text-foreground/85 transition-colors hover:text-foreground"
-                >
-                  {link.label}
-                </Link>
-              )
-            )}
-          </nav>
-          <CtaLink href={product.ctas.preSale.href} className="mt-5 w-full">
-            {product.ctas.preSale.label}
-          </CtaLink>
+        <div id="mobile-nav" className={styles.mobile}>
+          {[...primaryLinks, ...secondaryLinks].map((link) => (
+            <a key={link.href} href={link.href} onClick={close}>
+              {link.label}
+            </a>
+          ))}
+          <Link href={preorderHref} className={cn(styles.pill, styles.pillWide)} onClick={close}>
+            {product.ctas.preSale.label} · {product.priceDisplay}
+          </Link>
         </div>
       ) : null}
     </header>

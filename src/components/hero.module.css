@@ -1,0 +1,362 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: max(700px, 100svh);
+  overflow: hidden;
+  background:
+    radial-gradient(60% 55% at 50% 64%, rgba(59, 130, 246, 0.22), transparent 72%),
+    radial-gradient(120% 75% at 50% -10%, #17263f 0%, #0d1524 42%, var(--background) 78%);
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(50% 45% at 50% 66%, rgba(37, 99, 235, 0.35), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+.hero[data-variant="blue"] .glow {
+  opacity: 1;
+}
+
+.word {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: clamp(70px, 10vh, 112px);
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(140px, min(34vw, 56svh), 560px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  user-select: none;
+  pointer-events: none;
+}
+
+.ridge {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(160px, 30vh, 300px);
+  pointer-events: none;
+}
+
+.ridge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: clamp(100px, 15vh, 150px);
+  margin-inline: auto;
+  width: min(46vw, 700px, calc((100svh - 280px) * 1.4));
+}
+
+.shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 2%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(37, 99, 235, 0.7), rgba(37, 99, 235, 0));
+  filter: blur(16px);
+  animation: shadow 6.2s ease-in-out infinite;
+}
+
+/* Lift and ground shadow share one period so the shadow tightens as the cooler rises. */
+.float {
+  position: relative;
+  animation: float 6.2s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleX(0.8);
+    opacity: 0.45;
+  }
+}
+
+.cooler {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 34px 40px rgba(0, 0, 0, 0.55));
+  transition: opacity 0.7s ease;
+}
+
+.coolerStacked {
+  position: absolute;
+  inset: 0;
+}
+
+.coolerHidden {
+  opacity: 0;
+}
+
+.foot {
+  --gutter: clamp(16px, 4vw, 48px);
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: clamp(18px, 3.5vh, 36px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 24px;
+  max-width: calc(1240px + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.trust {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.trustIcons {
+  display: flex;
+}
+
+.trustIcons span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--ice);
+  background: #111a29;
+  border: 2px solid #0b111b;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.22);
+}
+
+.trustIcons span + span {
+  margin-left: -10px;
+}
+
+.trustTitle {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.trustSub {
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+
+.buy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.buyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.price {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(40px, 3.4vw, 54px);
+  line-height: 0.9;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.swatch span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.swatch[aria-pressed="true"] {
+  color: var(--foreground);
+  border-color: rgba(231, 238, 246, 0.5);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s,
+    transform 0.25s;
+}
+
+.cta:hover {
+  background: #fff;
+}
+
+.cta:active {
+  transform: scale(0.97);
+}
+
+.blurb {
+  justify-self: end;
+  max-width: 320px;
+  text-align: right;
+}
+
+.blurb h1 {
+  margin: 10px 0 0;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* Loader sits outside the hero's stacking context so it can cover the nav.
+   The late fade is a failsafe in case the intro never runs. */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  animation: loader-failsafe 0.4s ease 8s forwards;
+}
+
+.loaderBg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(55% 50% at 50% 50%, #17305a 0%, #0b1528 42%, #05070b 100%);
+}
+
+.loaderMark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  filter: drop-shadow(0 0 28px rgba(59, 130, 246, 0.6));
+}
+
+.wave {
+  stroke-dasharray: 1;
+}
+
+@keyframes loader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 1023px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: calc(64px + 30vw) clamp(16px, 4vw, 48px) 32px;
+  }
+
+  .word {
+    top: 84px;
+    font-size: 37vw;
+  }
+
+  .ridge {
+    top: calc(64px + 70vw);
+    bottom: auto;
+    height: clamp(150px, 34vw, 260px);
+  }
+
+  .stage {
+    position: relative;
+    bottom: auto;
+    width: min(100%, 560px);
+  }
+
+  .foot {
+    position: relative;
+    bottom: auto;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    width: min(100%, 560px);
+    margin: 24px auto 0;
+    padding: 0;
+  }
+
+  .buy {
+    order: -1;
+    align-items: flex-start;
+  }
+
+  .blurb {
+    justify-self: start;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    display: none;
+  }
+
+  .float,
+  .shadow {
+    animation: none;
+  }
+}

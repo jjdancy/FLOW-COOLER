@@ -1,0 +1,204 @@
+/* Top padding clears the fixed nav so the pinned panel sits fully below it. */
+.section {
+  position: relative;
+  padding-block: 92px 16px;
+}
+
+.panel {
+  position: relative;
+  isolation: isolate;
+  height: calc(100svh - 108px);
+  min-height: 640px;
+  margin-inline: 16px;
+  overflow: hidden;
+  border-radius: 30px;
+  background:
+    radial-gradient(115% 72% at 50% 122%, #f0faff 0%, #b5e8fd 10%, #4f9bf8 26%, #1d4ed8 40%, rgba(16, 32, 80, 0.55) 56%, rgba(6, 9, 15, 0) 76%),
+    linear-gradient(180deg, #04060a 0%, #060a12 100%);
+}
+
+.head {
+  position: absolute;
+  z-index: 4;
+  top: clamp(24px, 3.5vw, 44px);
+  left: clamp(24px, 3.5vw, 48px);
+}
+
+.tag {
+  margin: 10px 0 0;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.word {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 15%;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(64px, min(13vw, 22svh), 240px);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.pair {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 21%;
+  display: flex;
+  justify-content: center;
+  width: min(62%, 860px);
+  margin-inline: auto;
+}
+
+.cooler {
+  width: 50%;
+  max-width: none;
+  height: auto;
+  filter: drop-shadow(0 30px 36px rgba(0, 0, 0, 0.55));
+}
+
+/* Tilted into a V: each leans out from its inner bottom corner. */
+.coolerLeft {
+  margin-right: -4%;
+  transform: rotate(-11deg);
+  transform-origin: 92% 96%;
+}
+
+.coolerRight {
+  margin-left: -4%;
+  transform: rotate(11deg);
+  transform-origin: 8% 96%;
+}
+
+.card {
+  position: absolute;
+  z-index: 3;
+  bottom: clamp(20px, 3vw, 40px);
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px;
+  width: min(340px, 36%);
+  padding: 12px;
+  border-radius: 20px;
+}
+
+.cardLeft {
+  left: clamp(20px, 3vw, 40px);
+}
+
+.cardRight {
+  right: clamp(20px, 3vw, 40px);
+}
+
+.thumb {
+  position: relative;
+  min-height: 104px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: radial-gradient(85% 70% at 50% 75%, rgba(59, 130, 246, 0.4), transparent 70%), #0c1119;
+}
+
+.thumb img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 180%;
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -46%);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.meta {
+  margin: 4px 0 12px;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+
+.buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.price {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.25s;
+}
+
+.cta:hover {
+  background: #fff;
+}
+
+@media (max-width: 899px) {
+  .section {
+    padding-block: 8px;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    margin-inline: 12px;
+    padding: 26px 18px 18px;
+    border-radius: 24px;
+  }
+
+  .head,
+  .word,
+  .pair,
+  .card {
+    position: relative;
+    inset: auto;
+  }
+
+  .word {
+    margin-top: 18px;
+    font-size: 15vw;
+  }
+
+  .pair {
+    width: 100%;
+    margin: 0 auto 6px;
+  }
+
+  .card {
+    width: 100%;
+    margin-top: 10px;
+  }
+}
