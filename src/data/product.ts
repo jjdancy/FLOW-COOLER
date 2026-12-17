@@ -197,7 +197,7 @@ export const product = {
     { label: "Application", value: "Outdoor travel, hiking, camping" },
     { label: "Certificate", value: "ISO9001" },
     { label: "Order quantity", value: "1–10 units" },
-    { label: "Availability", value: "Pre-sale · ships from November 2026" },
+    { label: "Availability", value: "Pre-sale · ships from April 27, 2027" },
     { label: "OEM / ODM", value: "Customized service accepted" },
   ],
   useCases: [
@@ -255,7 +255,7 @@ export const product = {
     {
       question: "When do pre-orders ship?",
       answer:
-        "First units ship from Australia in November 2026. Pre-orders ship in the order they were placed.",
+        "First units ship from Australia on April 27, 2027. Pre-orders ship in the order they were placed.",
     },
     {
       question: "Can I cancel my pre-order?",
@@ -299,7 +299,7 @@ export const product = {
     },
   ],
   shippingNotes: [
-    "Pre-orders ship from Australia in November 2026, in the order they were placed.",
+    "Pre-orders ship from Australia on April 27, 2027, in the order they were placed.",
     "Shipping is charged with the balance, not with your deposit.",
     "Ships from Australia in protective packaging suitable for hard-sided coolers.",
     "Standard and expedited shipping options available at checkout.",
@@ -315,8 +315,8 @@ export const product = {
     // Charged at checkout, per unit. Must stay below `price`.
     depositPerUnit: 4900, // cents (USD $49.00)
     depositDisplay: "$49",
-    shipWindow: "November 2026",
-    shipWindowNote: "First units ship from Australia in November 2026",
+    shipWindow: "April 27, 2027",
+    shipWindowNote: "First units ship from Australia on April 27, 2027",
     allocationNote: "Limited first-run allocation",
     terms: [
       "Your deposit reserves a unit from the first production run and is applied to the purchase price.",

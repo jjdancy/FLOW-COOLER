@@ -223,7 +223,7 @@ export default function PoliciesPage() {
                 deposit, which reserves your unit and is applied to the purchase
                 price — it is not an additional charge. Stripe securely stores
                 the card you use so the remaining balance, plus your selected
-                shipping, can be charged before your order ships in{" "}
+                shipping, can be charged before your order ships on{" "}
                 {product.presale.shipWindow}. We email you at least 7 days
                 beforehand with the exact amount and ship date. Ship windows are
                 estimates and may move; if they do, we will tell you and you may

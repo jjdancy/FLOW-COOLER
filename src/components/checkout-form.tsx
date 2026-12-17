@@ -441,7 +441,7 @@ export function CheckoutForm({
               <span className="font-medium text-foreground">
                 {formatMoney(balanceDue)}
               </span>{" "}
-              will be charged to the same card before my order ships in{" "}
+              will be charged to the same card before my order ships on{" "}
               {product.presale.shipWindow}.
             </span>
           </label>

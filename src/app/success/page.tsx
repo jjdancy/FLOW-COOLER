@@ -110,7 +110,7 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
           <p>
             <span className="font-semibold text-foreground">Next steps:</span>{" "}
             we&apos;ll email you at least 7 days before charging the balance,
-            then ship from Australia in {product.presale.shipWindow} with
+            then ship from Australia on {product.presale.shipWindow} with
             tracking.
           </p>
           <p>

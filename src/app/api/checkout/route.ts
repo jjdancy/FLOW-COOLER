@@ -76,7 +76,7 @@ export async function POST(request: Request) {
                 totals.depositPerUnit
               )} of the ${formatMoney(
                 totals.unitPrice
-              )} unit price, due today. Balance charged before shipping in ${
+              )} unit price, due today. Balance charged before shipping on ${
                 product.presale.shipWindow
               }.`,
               // Stripe requires publicly reachable HTTPS URLs, so skip in local dev.
@@ -125,7 +125,7 @@ export async function POST(request: Request) {
         submit: {
           message: `You're paying a ${formatMoney(
             totals.depositPerUnit
-          )} deposit per unit today. The remaining ${balanceDisplay} (${balanceBreakdown}) is charged to this card before your order ships in ${
+          )} deposit per unit today. The remaining ${balanceDisplay} (${balanceBreakdown}) is charged to this card before your order ships on ${
             product.presale.shipWindow
           }. Cancel any time before then for a full refund.`,
         },
