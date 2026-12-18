@@ -49,8 +49,20 @@ There is no immediate "buy now" path.
    `customer_creation: "always"` and `payment_intent_data.setup_future_usage: "off_session"` so the
    card is saved for the balance
 5. Success → `/success` · Cancel → `/cancel`
-6. Stripe webhook (`/api/webhooks/stripe`) stores the order, the deposit paid, the outstanding
-   balance, and the saved Stripe customer + payment method
+6. Stripe webhook (`/api/webhooks/stripe`) links the deposit payment to its order and marks the
+   balance pending
+
+### Where orders are stored
+
+Orders live in Stripe, not in the app. Each pre-order is its paid Checkout Session (what was
+ordered, in the session metadata), and its balance state (`balance_status`,
+`balance_payment_intent_id`, `balance_charged_at`, `balance_error`) is metadata on the deposit
+PaymentIntent. That survives restarts and redeploys with no database to run, and can be read
+in the Stripe Dashboard under Payments.
+
+The customer's shipping address is collected on the site's checkout form and passed to Stripe,
+so Stripe's page does not ask for it again. Allowed shipping countries are enforced in
+`src/app/api/checkout/route.ts`.
 
 Quantity is **not** adjustable on Stripe Checkout: changing it there would desync the balance that
 was quoted, consented to, and stored.
@@ -67,7 +79,7 @@ await chargePresaleBalance(sessionId);
 await chargePresaleBalance(sessionId, { amount: 92900 });
 ```
 
-`listOrdersAwaitingBalance()` in `src/lib/orders.ts` returns the queue of orders still owing.
+`await listOrdersAwaitingBalance()` in `src/lib/orders.ts` returns the queue of orders still owing.
 
 This bills a customer who is not present, so it is **not exposed as a public route** — call it from
 an authenticated admin action, a fulfilment script, or a queue worker, and only after the notice

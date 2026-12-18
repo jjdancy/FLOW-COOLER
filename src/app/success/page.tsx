@@ -27,7 +27,7 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
 
   if (sessionId && process.env.STRIPE_SECRET_KEY) {
     try {
-      const stored = getOrder(sessionId);
+      const stored = await getOrder(sessionId);
       if (stored) {
         quantity = stored.quantity;
         amountTotal = stored.amountTotal;

@@ -1,6 +1,10 @@
 import type Stripe from "stripe";
 import { formatMoney, product } from "@/data/product";
-import { getOrder, updateOrder, type StoredOrder } from "@/lib/orders";
+import {
+  getOrder,
+  updateOrderBalance,
+  type StoredOrder,
+} from "@/lib/orders";
 import { getStripe } from "@/lib/stripe";
 
 /**
@@ -39,7 +43,7 @@ export async function chargePresaleBalance(
   sessionId: string,
   options: ChargeBalanceOptions = {}
 ): Promise<StoredOrder> {
-  const order = getOrder(sessionId);
+  const order = await getOrder(sessionId);
 
   if (!order) {
     throw new PresaleBalanceError(
@@ -73,8 +77,10 @@ export async function chargePresaleBalance(
 
   const stripe = getStripe();
 
+  let paymentIntent: Stripe.PaymentIntent;
+
   try {
-    const paymentIntent = await stripe.paymentIntents.create(
+    paymentIntent = await stripe.paymentIntents.create(
       {
         amount,
         currency: order.currency ?? product.currency,
@@ -98,16 +104,6 @@ export async function chargePresaleBalance(
       // Retrying a failed run must not double-charge the customer.
       { idempotencyKey: `presale-balance-${order.sessionId}` }
     );
-
-    return (
-      updateOrder(order.sessionId, {
-        balanceStatus: "charged",
-        balancePaymentIntentId: paymentIntent.id,
-        balanceChargedAt: new Date().toISOString(),
-        balanceDue: 0,
-        balanceError: null,
-      }) ?? order
-    );
   } catch (error) {
     // An off-session charge can fail because the card needs the customer
     // present (expired, or the bank wants authentication). Record why, so
@@ -116,11 +112,21 @@ export async function chargePresaleBalance(
       (error as Stripe.errors.StripeError)?.message ??
       (error instanceof Error ? error.message : "Balance charge failed");
 
-    updateOrder(order.sessionId, {
+    await updateOrderBalance(order, {
       balanceStatus: "failed",
       balanceError: message,
     });
 
     throw new PresaleBalanceError(message, "declined");
   }
+
+  // Recorded outside the try: if this write fails after a successful charge,
+  // the order must not be marked "failed". A rerun within 24 hours replays
+  // the same charge via the idempotency key instead of billing again.
+  return updateOrderBalance(order, {
+    balanceStatus: "charged",
+    balancePaymentIntentId: paymentIntent.id,
+    balanceChargedAt: new Date().toISOString(),
+    balanceError: null,
+  });
 }

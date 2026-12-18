@@ -4,6 +4,19 @@ import { checkoutSchema } from "@/lib/checkout-schema";
 import { getPresaleTotals, isQuotedShipping } from "@/lib/presale";
 import { getSiteUrl, getStripe } from "@/lib/stripe";
 
+/** Where pre-orders can ship. Stripe no longer asks, so it is enforced here. */
+const SHIPPING_COUNTRIES = new Set([
+  "AU",
+  "NZ",
+  "US",
+  "CA",
+  "GB",
+  "SG",
+  "JP",
+  "DE",
+  "FR",
+]);
+
 export async function POST(request: Request) {
   try {
     const json = await request.json();
@@ -25,6 +38,13 @@ export async function POST(request: Request) {
     const shippingMethod = product.checkout.shippingMethods.find(
       (method) => method.id === shippingMethodId
     );
+
+    if (!SHIPPING_COUNTRIES.has(shipping.country)) {
+      return NextResponse.json(
+        { error: "We don't ship to that country yet" },
+        { status: 400 }
+      );
+    }
 
     if (!shippingMethod) {
       return NextResponse.json(
@@ -100,25 +120,31 @@ export async function POST(request: Request) {
       ],
       success_url: `${siteUrl}${product.checkout.successPath}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}${product.checkout.cancelPath}`,
-      phone_number_collection: { enabled: true },
-      shipping_address_collection: {
-        allowed_countries: [
-          "AU",
-          "NZ",
-          "US",
-          "CA",
-          "GB",
-          "SG",
-          "JP",
-          "DE",
-          "FR",
-        ],
-      },
       // A Customer plus a saved payment method is what makes the later
       // off-session balance charge possible.
       customer_creation: "always",
       payment_intent_data: {
         setup_future_usage: "off_session",
+        // The site's form already collected the address, so it is passed in
+        // rather than asked for again on Stripe's page.
+        shipping: {
+          name: customer.name,
+          phone: customer.phone,
+          address: {
+            line1: shipping.line1,
+            line2: shipping.line2 || undefined,
+            city: shipping.city,
+            state: shipping.state,
+            postal_code: shipping.postalCode,
+            country: shipping.country,
+          },
+        },
+        metadata: {
+          order_type: "presale_deposit",
+          sku: product.sku,
+          color: variant.id,
+          quantity: String(totals.quantity),
+        },
         description: `${product.brand} ${product.name} pre-order deposit (${totals.quantity} × ${variant.name})`,
       },
       custom_text: {
