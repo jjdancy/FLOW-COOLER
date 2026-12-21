@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Anton, Inter_Tight } from "next/font/google";
 import { product } from "@/data/product";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const interTight = Inter_Tight({
@@ -15,11 +16,13 @@ const anton = Anton({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: `${product.brand} ${product.name} | Premium Outdoor Speaker Cooler`,
     template: `%s · ${product.brand}`,
   },
   description: product.description,
+  applicationName: product.brand,
   icons: {
     icon: [
       { url: "/icon.png", type: "image/png", sizes: "512x512" },
@@ -30,7 +33,19 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${product.brand} ${product.name}`,
     description: product.tagline,
+    siteName: product.brand,
+    locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${product.brand} ${product.name}`,
+    description: product.tagline,
+  },
+  verification: {
+    // Set GOOGLE_SITE_VERIFICATION in Vercel to the code Search Console gives
+    // for the HTML-tag method. Unneeded if the domain is verified by DNS.
+    google: process.env.GOOGLE_SITE_VERIFICATION,
   },
 };
 
