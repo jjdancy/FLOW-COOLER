@@ -5,8 +5,9 @@ import { PageShell } from "@/components/page-shell";
 import { clamp } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: `Pre-order · ${product.brand} ${product.name}`,
+  title: `Pre-order the ${product.name}`,
   description: `Reserve the ${product.brand} ${product.name} with a ${product.presale.depositDisplay} per-unit deposit.`,
+  robots: { index: false, follow: true },
 };
 
 type CheckoutPageProps = {

@@ -4,8 +4,9 @@ import { CtaLink } from "@/components/cta-link";
 import { PageShell } from "@/components/page-shell";
 
 export const metadata: Metadata = {
-  title: `Pre-order cancelled · ${product.brand}`,
+  title: "Pre-order cancelled",
   description: "Your pre-order was cancelled. No deposit was taken.",
+  robots: { index: false, follow: true },
 };
 
 export default function CancelPage() {

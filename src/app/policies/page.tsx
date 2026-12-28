@@ -3,8 +3,9 @@ import { product } from "@/data/product";
 import { PageShell } from "@/components/page-shell";
 
 export const metadata: Metadata = {
-  title: `Policies · ${product.brand}`,
+  title: "Policies",
   description: `Shipping, returns, privacy, and terms for the ${product.brand} ${product.name}.`,
+  alternates: { canonical: "/policies" },
 };
 
 const sections = [

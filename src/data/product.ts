@@ -316,6 +316,8 @@ export const product = {
     depositPerUnit: 4900, // cents (USD $49.00)
     depositDisplay: "$49",
     shipWindow: "April 27, 2027",
+    // Same date in ISO form, for structured data. Keep in step with shipWindow.
+    shipDate: "2027-04-27",
     shipWindowNote: "First units ship from Australia on April 27, 2027",
     allocationNote: "Limited first-run allocation",
     terms: [

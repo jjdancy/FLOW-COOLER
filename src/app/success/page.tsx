@@ -7,8 +7,9 @@ import { getOrder } from "@/lib/orders";
 import { getStripe } from "@/lib/stripe";
 
 export const metadata: Metadata = {
-  title: `Pre-order confirmed · ${product.brand}`,
+  title: "Pre-order confirmed",
   description: `Thank you for reserving your ${product.brand} ${product.name}.`,
+  robots: { index: false, follow: true },
 };
 
 type SuccessPageProps = {
