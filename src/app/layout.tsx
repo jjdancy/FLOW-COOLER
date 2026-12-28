@@ -18,7 +18,8 @@ const anton = Anton({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${product.brand} ${product.name} | Premium Outdoor Speaker Cooler`,
+    // Every claim traces to a spec: capacity and iceRetention.
+    default: `${product.brand} | ${product.capacity} ${product.name} with 5-Day Ice Retention`,
     template: `%s · ${product.brand}`,
   },
   description: product.description,
