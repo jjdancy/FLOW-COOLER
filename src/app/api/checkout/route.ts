@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getVariant, product, formatMoney } from "@/data/product";
 import { checkoutSchema } from "@/lib/checkout-schema";
 import { getPresaleTotals, isQuotedShipping } from "@/lib/presale";
+import { clientAddress, overLimit } from "@/lib/rate-limit";
 import { getSiteUrl, getStripe } from "@/lib/stripe";
 
 /** Where pre-orders can ship. Stripe no longer asks, so it is enforced here. */
@@ -60,6 +61,13 @@ export async function POST(request: Request) {
             "Stripe is not configured. Add STRIPE_SECRET_KEY to your environment.",
         },
         { status: 500 }
+      );
+    }
+
+    if (overLimit("checkout", clientAddress(request.headers.get("x-forwarded-for")), 10)) {
+      return NextResponse.json(
+        { error: "Too many attempts. Please wait a few minutes and try again." },
+        { status: 429 },
       );
     }
 
@@ -199,12 +207,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Pre-order deposit session error:", error);
     return NextResponse.json(
-      {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Unable to start the pre-order",
-      },
+      { error: "Unable to start the pre-order. Please try again." },
       { status: 500 }
     );
   }
